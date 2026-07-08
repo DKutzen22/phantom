@@ -8,8 +8,6 @@ rule pharokka:
         db = config["databases"]["pharokka"]
     threads:
         config["threads"]["pharokka"]
-    log:
-        "workflow/logs/pharokka/{genome}.log"
     conda:
         "envs/annotation.yaml"
     shell:
@@ -21,5 +19,4 @@ rule pharokka:
         -f \
         -d {params.db} \
         -t {threads}
-        > {log} 2>&1
         """
