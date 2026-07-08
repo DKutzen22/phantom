@@ -219,3 +219,12 @@ __marimo__/
 
 # Conda
 ENTER/
+
+# Inputs
+workflow/data/genomes/
+
+# Outputs
+results/annotation/
+
+# Snakemake
+.snakemake/
