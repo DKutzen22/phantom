@@ -1,1 +1,12 @@
+from snakemake.io import glob_wildcards
 
+configfile: "config/config.yaml"
+
+GENOME_PATTERN = "data/genomes/{genome}.fasta"
+GENOMES = glob_wildcards(GENOME_PATTERN).genome
+
+include: "rules/annotation.smk"
+
+rule all:
+    input:
+        expand("results/annotation/{genome}", genome=GENOMES)

@@ -1,0 +1,6 @@
+
+databases:
+  pharokka: "~/databases/pharokka/pharokka_v1.8.0_databases"
+
+threads:
+  pharokka: 1
