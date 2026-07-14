@@ -8,14 +8,14 @@ Phantom makes use of the Conda package manager in order to create and manage sof
 
 ### Linux
 
-Run the following commands:
+Run the following commands in your terminal:
 ```bash
 curl -O https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
 bash ~/Miniconda3-latest-Linux-x86_64.sh
 ```
 Then close and reopen your terminal
 
-If those instructions didn't work reference the install instructions at ```https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html```
+If those instructions didn't work reference the install instructions at [Conda Install](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html)
 
 
 ### Environment
@@ -24,6 +24,9 @@ Once Conda is setup, you may run
 ```bash
 conda create -n snakemake_env -c conda-forge -c bioconda snakemake snakedeploy snakefmt
 ```
-
+If you see '(base)' before $(username) then run the command:
+```bash
+conda activate snakemake_env
+```
 
 https://github.com/banesullivan/README
