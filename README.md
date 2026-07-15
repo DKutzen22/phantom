@@ -29,4 +29,13 @@ If you see '(base)' before $(username) then run the command:
 conda activate snakemake_env
 ```
 
+### Databases
+Before you can run any of the rules, you'll need to install the necessary databases.
+To do this, please run the following commands, replacing N with the desired cores.
+```bash
+snakemake install_pharokka --cores N --use-conda
+snakemake install_phold --cores N --use-conda
+```
+
+
 https://github.com/banesullivan/README
