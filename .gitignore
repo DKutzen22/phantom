@@ -222,7 +222,7 @@ __marimo__/
 ENTER/
 
 # Inputs
-workflow/data/genomes/*
+workflow/data/genomes/*.fasta
 
 # Outputs
 results/*
@@ -233,4 +233,6 @@ results/*
 # VS Code
 .vscode/
 
+# Logs
 logs/*
+!logs/placeholder.txt
