@@ -225,7 +225,7 @@ ENTER/
 workflow/data/genomes/
 
 # Outputs
-results/annotation/
+results/*
 
 # Snakemake
 .snakemake/
@@ -233,5 +233,4 @@ results/annotation/
 # VS Code
 .vscode/
 
-# testing
-testing/
+logs/*
