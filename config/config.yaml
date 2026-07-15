@@ -1,6 +1,7 @@
 
 databases:
-  pharokka: "~/databases/pharokka/pharokka_v1.8.0_databases"
+  pharokka: "workflow/databases/pharokka"
+  phold: "workflow/databases/phold"
 
 threads:
   pharokka: 2

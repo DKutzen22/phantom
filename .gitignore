@@ -236,3 +236,6 @@ results/*
 # Logs
 logs/*
 !logs/placeholder.txt
+
+# Databases
+workflow/databases/*

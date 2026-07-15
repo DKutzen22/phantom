@@ -5,6 +5,7 @@ configfile: "config/config.yaml"
 GENOME_PATTERN = "data/genomes/{genome}.fasta"
 GENOMES = glob_wildcards(GENOME_PATTERN).genome
 
+include: "rules/install.smk"
 include: "rules/annotation.smk"
 
 rule all:
