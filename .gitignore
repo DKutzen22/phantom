@@ -222,7 +222,7 @@ __marimo__/
 ENTER/
 
 # Inputs
-workflow/data/genomes/
+workflow/data/genomes/*
 
 # Outputs
 results/*

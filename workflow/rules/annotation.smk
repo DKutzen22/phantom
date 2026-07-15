@@ -39,9 +39,10 @@ rule phold:
     shell:
         """
         mkdir -p {output.outdir}
-        phold \
+        phold run \
             -i {input.gbk} \
             -o {output.outdir} \
             -t {threads} \
+            --cpu \
             2> {log}
         """
