@@ -3,13 +3,16 @@ rule pharokka:
     input:
         genome = "workflow/data/genomes/{genome}.fasta"
     output:
-        outdir = directory("results/annotation/{genome}")
+        outdir = directory("results/{genome}/pharokka"),
+        gbk = "results/{genome}/pharokka/pharokka.gbk"
     params:
         db = config["databases"]["pharokka"]
     threads:
         config["threads"]["pharokka"]
+    log:
+        "logs/pharokka/{genome}.log"
     conda:
-        "envs/annotation.yaml"
+        "envs/pharokka.yaml"
     shell:
         """
         mkdir -p {output.outdir}
@@ -19,4 +22,26 @@ rule pharokka:
         -f \
         -d {params.db} \
         -t {threads}
+        2> {log}
+        """
+
+rule phold:
+    input:
+        gbk = "results/{genome}/pharokka/pharokka.gbk"
+    output:
+        outdir = directory("results/{genome}/phold")
+    threads:
+        config["threads"]["phold"]
+    log:
+        "logs/phold/{genome}.log"
+    conda:
+        "envs/phold.yaml"
+    shell:
+        """
+        mkdir -p {output.outdir}
+        phold \
+            -i {input.gbk} \
+            -o {output.outdir} \
+            -t {threads} \
+            2> {log}
         """

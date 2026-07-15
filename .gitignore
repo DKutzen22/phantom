@@ -77,6 +77,7 @@ target/
 
 # Jupyter Notebook
 .ipynb_checkpoints
+*.ipynb
 
 # IPython
 profile_default/
@@ -224,7 +225,12 @@ ENTER/
 workflow/data/genomes/
 
 # Outputs
-results/annotation/
+results/*
 
 # Snakemake
 .snakemake/
+
+# VS Code
+.vscode/
+
+logs/*
