@@ -30,6 +30,8 @@ rule phold:
         gbk = "results/{genome}/pharokka/pharokka.gbk"
     output:
         outdir = directory("results/{genome}/phold")
+    params:
+        db = config["databases"]["phold"]
     threads:
         config["threads"]["phold"]
     log:
@@ -43,6 +45,8 @@ rule phold:
             -i {input.gbk} \
             -o {output.outdir} \
             -t {threads} \
+            -d {params.db} \
+            -f \
             --cpu \
             2> {log}
         """
