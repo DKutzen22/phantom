@@ -9,4 +9,4 @@ include: "rules/annotation.smk"
 
 rule all:
     input:
-        expand("results/annotation/{genome}/phold", genome=GENOMES)
+        expand("results/{genome}/phold", genome=GENOMES)
