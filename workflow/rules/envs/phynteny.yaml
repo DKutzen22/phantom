@@ -1,0 +1,9 @@
+name: phynteny
+channel_priority: strict
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - python=3.12.13
+  - phynteny_transformer=0.1.3
+  - requests=2.34.2

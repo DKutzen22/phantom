@@ -31,3 +31,20 @@ rule install_phold:
         -d {output.outdir} \
         2> {log}
         """
+
+rule install_phynteny:
+    output:
+        outdir = directory("workflow/databases/phynteny")
+    threads:
+        config["threads"]["phynteny"]
+    log:
+        "logs/phynteny/install_databases.log"
+    conda:
+        "envs/phynteny.yaml"
+    shell:
+        """
+        mkdir -p {output.outdir}
+        install_models \
+        -o {output.outdir} \
+        2> {log}
+        """

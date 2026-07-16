@@ -50,3 +50,26 @@ rule phold:
             --cpu \
             2> {log}
         """
+
+rule phynteny:
+    input:
+        gbk = "results/{genome}/phold/phold.gbk"
+    output:
+        outdir = directory("results/{genome}/phynteny")
+    params:
+        db = config["databases"]["phynteny"]
+    threads:
+        config["threads"]["phynteny"]
+    log:
+        "logs/phynteny/{genome}.log"
+    conda:
+        "envs/phynteny.yaml"
+    shell:
+        """
+        mkdir -p {output.outdir}
+        phynteny_transformer \
+            {input.gbk} \
+            -o {output.outdir} \
+            -m {params.db} \
+            2> {log}
+        """
