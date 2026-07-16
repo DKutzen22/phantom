@@ -19,8 +19,8 @@ TEXT_THEME = {
 # File chooser theme
 FILE_PICKER_OPTIONS = {
     **TEXT_THEME,
-    'initial_folder': DEFAULT_GENOME_DIR
-} 
+    'default_dir': DEFAULT_GENOME_DIR
+}
 
 
 @Gooey(
@@ -29,6 +29,7 @@ FILE_PICKER_OPTIONS = {
     navigation='Tabbed',
     tabbed_groups=True,
     default_size=(800, 600),
+    initial_directory=DEFAULT_GENOME_DIR,
     gooey_options={
         'body_bg_color': '#1E1E1E',
         'header_bg_color': '#2D2D2D',
