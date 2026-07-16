@@ -19,12 +19,12 @@ If those instructions didn't work reference the install instructions at [Conda I
 
 
 ### Environment
-Once Conda is setup, you may run 
+Once Conda is setup run this command to create the snakemake environment that you will be using
 
 ```bash
 conda create -n snakemake_env -c conda-forge -c bioconda snakemake snakedeploy snakefmt
 ```
-If you see '(base)' before $(username) then run the command:
+If you don't see '(snakemake_env)' before $(username) then run this command to enter the correct environment
 ```bash
 conda activate snakemake_env
 ```

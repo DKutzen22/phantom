@@ -29,7 +29,10 @@ rule phold:
     input:
         gbk = "results/{genome}/pharokka/pharokka.gbk"
     output:
-        outdir = directory("results/{genome}/phold")
+        outdir = directory("results/{genome}/phold"),
+        gbk = "results/{genome}/phold/phold.gbk"
+    params:
+        db = config["databases"]["phold"]
     threads:
         config["threads"]["phold"]
     log:
@@ -43,6 +46,32 @@ rule phold:
             -i {input.gbk} \
             -o {output.outdir} \
             -t {threads} \
+            -d {params.db} \
+            -f \
             --cpu \
+            2> {log}
+        """
+
+rule phynteny:
+    input:
+        gbk = "results/{genome}/phold/phold.gbk"
+    output:
+        outdir = directory("results/{genome}/phynteny")
+    params:
+        db = config["databases"]["phynteny"]
+    threads:
+        config["threads"]["phynteny"]
+    log:
+        "logs/phynteny/{genome}.log"
+    conda:
+        "envs/phynteny.yaml"
+    shell:
+        """
+        mkdir -p {output.outdir}
+        phynteny_transformer \
+            {input.gbk} \
+            -o {output.outdir} \
+            -m {params.db} \
+            -f \
             2> {log}
         """
