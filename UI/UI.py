@@ -1,5 +1,7 @@
 from gooey import Gooey, GooeyParser
 import subprocess
+import os
+import shutil
 
 TEXT_THEME = {
     'label_color': '#FFFFFF',  # White text for labels
@@ -19,8 +21,8 @@ TEXT_THEME = {
         'body_bg_color': '#1E1E1E',       # Background of the main window (Dark Gray)
         'header_bg_color': '#2D2D2D',     # Background of the top header banner
         'header_height': 80,              # Adjusts header height for better spacing
-        'header_show_title': True,
-        'header_show_subtitle': True,
+        'header_show_title': False,
+        'header_show_subtitle': False,
         'footer_bg_color': '#2D2D30',     # Background of the bottom button bar
         'sidebar_bg_color': '#252526',    # Background of navigation tabs
         'terminal_panel_color': '#1E1E1E' # Background of the live execution log
@@ -28,73 +30,90 @@ TEXT_THEME = {
 )
 def main():
     parser = GooeyParser(description="Run Pharokka and Phold locally.")
-
-    # Logic for Pharokka tab
     subparsers = parser.add_subparsers(help='Workflow options', dest='action')
 
     # Create a subparser for the "Pharokka" action
     pharokka_parser = subparsers.add_parser('Pharokka', help='Run Pharokka')
-
     pharokka_inputs = pharokka_parser.add_argument_group(
         "Pharokka File Input", 
         "Select your data",
-        gooey_options={TEXT_THEME}
+        gooey_options=TEXT_THEME
     )
     pharokka_inputs.add_argument(
         "fasta_file", 
         help="Select the raw Phage FASTA file", 
-        widget="FileChooser"
-        gooey_options={TEXT_THEME}
+        widget="FileChooser",
+        gooey_options=TEXT_THEME
     )
-
     # Create a subparser for the "Advanced Options" action
-    pharokka_adv_options = pharokka_parser.add_argument_group("Advanced Options", "Optional parameters")
+    pharokka_adv_options = pharokka_parser.add_argument_group(
+        "Advanced Options", 
+        "Optional parameters",
+        gooey_options=TEXT_THEME
+    )
     pharokka_adv_options.add_argument(
         "--cores", 
         default="4", 
-        help="Number of CPU cores to use"
+        help="Number of CPU cores to use",
+        gooey_options=TEXT_THEME
     )
 
     # Logic for Phold tab
     phold_parser = subparsers.add_parser('Phold', help='Run Phold')
-
-    # Creates a subparser for the "Phold" action
     phold_inputs = phold_parser.add_argument_group(
         "Phold File Input", 
         "Select your data",
-        gooey_options={TEXT_THEME}
+        gooey_options=TEXT_THEME
     )
     phold_inputs.add_argument(
         "fasta_file", 
         help="Select the raw Phage FASTA file", 
         widget="FileChooser",
-        gooey_options={TEXT_THEME}
+        gooey_options=TEXT_THEME
     )
-
     # Create a subparser for the "Advanced Options" action
-    phold_adv_options = phold_parser.add_argument_group("Advanced Options", "Optional parameters")
+    phold_adv_options = phold_parser.add_argument_group(
+        "Advanced Options", 
+        "Optional parameters",
+        gooey_options=TEXT_THEME
+    )
     phold_adv_options.add_argument(
         "--cores", 
         default="4", 
-        help="Number of CPU cores to use"
+        help="Number of CPU cores to use",
+        gooey_options=TEXT_THEME
     )
 
     args = parser.parse_args()
 
     # --- EXECUTION ROUTING ---
-    # Python checks args.action to see which master tab the user submitted
-    if args.action == 'Pharokka':
-        cmd = f"snakemake results/{args.fasta_file}/pharokka --cores {args.cores} --use-conda"
-        print(f"Running Pharokka workflow")
+    # Determine which action was selected and execute the corresponding workflow
+    if args.action in ['Pharokka', 'Phold']:
+        filename = os.path.basename(args.fasta_file)
+        genome_name = os.path.splitext(filename)[0]
+
+        target_dir = "workflow/data/genomes"
+        os.makedirs(target_dir, exist_ok=True)
+        destination_path = os.path.join(target_dir, f"{genome_name}.fasta")
+
+        if os.path.abspath(args.fasta_file) != os.path.abspath(destination_path):
+            shutil.copy(args.fasta_file, destination_path)
+            print(f"Copied {args.fasta_file} to {destination_path}")
+
+        if args.action == 'Pharokka':
+            target_output = f"results/{genome_name}/pharokka"
+            print(f"Running Pharokka workflow for {genome_name}")
+        
+        elif args.action == 'Phold':
+            target_output = f"results/{genome_name}/phold"
+            print(f"Running Phold workflow for {genome_name}")
+
+        cmd = f"snakemake {target_output} --cores {args.cores} --use-conda"
+        print(f"Executing command: {cmd}")
         subprocess.run(cmd, shell=True)
-    elif args.action == 'Phold':
-        cmd = f"snakemake results/{args.fasta_file}/phold --cores {args.cores} --use-conda"
-        print(f"Running Phold workflow")
-        subprocess.run(cmd, shell=True)
+
     else:
-        print("No valid action selected.")
+        print("No valid action selected. Please choose either 'Pharokka' or 'Phold'.")
 
 if __name__ == "__main__":
     main()
-
-# snakemake results/MK514283/pharokka --cores 6 --use-conda

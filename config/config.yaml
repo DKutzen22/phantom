@@ -2,7 +2,7 @@
 databases:
   pharokka: "workflow/databases/pharokka"
   phold: "workflow/databases/phold"
-  phynteny: "workflow/databases/phynteny"
+  phynteny: "workflow/databases/phynteny/models"
 
 threads:
   pharokka: 2

@@ -9,4 +9,4 @@ GENOMES = glob_wildcards("workflow/data/genomes/{genome}.fasta").genome
 
 rule all:
     input:
-        expand("results/{genome}/phold", genome=GENOMES)
+        expand("results/{genome}/phynteny", genome=GENOMES)
