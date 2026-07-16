@@ -30,6 +30,7 @@ rule phold:
         gbk = "results/{genome}/pharokka/pharokka.gbk"
     output:
         outdir = directory("results/{genome}/phold")
+        gbk = "results/{genome}/phold/phold.gbk"
     params:
         db = config["databases"]["phold"]
     threads:
