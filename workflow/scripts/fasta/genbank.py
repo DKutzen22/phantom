@@ -25,10 +25,9 @@ def write_fasta(seqrecord, output_dir):
         SeqIO.write(seqrecord, out_handle, "fasta-2line")
     return output_path
 
-
-def main():
+def run_parser():
     parser = argparse.ArgumentParser(
-        description="Fetch GenBank records by accession and write one FASTA file per accession."
+    description="Fetch GenBank records by accession and write one FASTA file per accession."
     )
     parser.add_argument(
         "-a", "--accessions",
@@ -51,6 +50,9 @@ def main():
             print(f"Wrote {accession} -> {output_path}")
         except Exception as e:
             print(f"Failed to fetch {accession}: {e}")
+
+def main():
+    run_parser()
 
 
 if __name__ == "__main__":

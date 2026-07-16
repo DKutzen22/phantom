@@ -2,8 +2,16 @@ from gooey import Gooey, GooeyParser
 import subprocess
 import os
 import shutil
+import sys
 
 # run using python UI/UI.py
+
+# Adds a new sys path allowing me to import genbank script
+current_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.abspath(os.path.join(current_dir, ".."))
+if project_root not in sys.path:
+    sys.path.append(project_root)
+from workflow.scripts.fasta import genbank
 
 # Default directory for genome data
 DEFAULT_GENOME_DIR = os.path.abspath("workflow/data/genomes")
