@@ -19,7 +19,7 @@ TEXT_THEME = {
 # File chooser theme
 FILE_PICKER_OPTIONS = {
     **TEXT_THEME,
-    'initial_folder': DEFAULT_GENOME_DIR
+    'default_dir': DEFAULT_GENOME_DIR
 } 
 
 
