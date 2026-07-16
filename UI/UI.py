@@ -22,7 +22,6 @@ FILE_PICKER_OPTIONS = {
     'default_dir': DEFAULT_GENOME_DIR
 } 
 
-
 @Gooey(
     program_name="Phage Annotation Pipeline", 
     progress_regex=r"^(\d+)%",
@@ -39,7 +38,7 @@ FILE_PICKER_OPTIONS = {
 )
 
 def pharokka_parsers(subparsers):
-        # Create a subparser for the "Pharokka" action
+    # Create a subparser for the "Pharokka" action
     pharokka_parser = subparsers.add_parser('Pharokka', help='Run Pharokka')
     pharokka_inputs = pharokka_parser.add_argument_group(
         "Pharokka File Input", 
@@ -47,9 +46,16 @@ def pharokka_parsers(subparsers):
         gooey_options=TEXT_THEME
     )
     pharokka_inputs.add_argument(
-        "fasta_file", 
-        help="Select the raw Phage FASTA file", 
-        widget="FileChooser",
+        "--files", 
+        help="Select one or more FASTA files", 
+        widget="MultiFileChooser",
+        nargs='*',
+        gooey_options=FILE_PICKER_OPTIONS
+    )
+    pharokka_inputs.add_argument(
+        "--folder",
+        help="Select a folder containing FASTA files",
+        widget="DirChooser",
         gooey_options=FILE_PICKER_OPTIONS
     )
     # Create a subparser for the "Advanced Options" action
@@ -74,9 +80,16 @@ def phold_parsers(subparsers):
         gooey_options=TEXT_THEME
     )
     phold_inputs.add_argument(
-        "fasta_file", 
-        help="Select the raw Phage FASTA file", 
-        widget="FileChooser",
+        "--files", 
+        help="Select one or more FASTA files", 
+        widget="MultiFileChooser",
+        nargs='*',
+        gooey_options=FILE_PICKER_OPTIONS
+    )
+    phold_inputs.add_argument(
+        "--folder",
+        help="Select a folder containing FASTA files",
+        widget="DirChooser",
         gooey_options=FILE_PICKER_OPTIONS
     )
     # Create a subparser for the "Advanced Options" action
@@ -93,7 +106,7 @@ def phold_parsers(subparsers):
     )
 
 def phynteny_parsers(subparsers):
-        # Logic for Phold tab
+    # Logic for Phynteny tab
     phynteny_parser = subparsers.add_parser('Phynteny', help='Run Phynteny')
     phynteny_inputs = phynteny_parser.add_argument_group(
         "Phynteny File Input", 
@@ -101,9 +114,16 @@ def phynteny_parsers(subparsers):
         gooey_options=TEXT_THEME
     )
     phynteny_inputs.add_argument(
-        "fasta_file", 
-        help="Select the raw Phage FASTA file", 
-        widget="FileChooser",
+        "--files", 
+        help="Select one or more FASTA files", 
+        widget="MultiFileChooser",
+        nargs='*',
+        gooey_options=FILE_PICKER_OPTIONS
+    )
+    phynteny_inputs.add_argument(
+        "--folder",
+        help="Select a folder containing FASTA files",
+        widget="DirChooser",
         gooey_options=FILE_PICKER_OPTIONS
     )
     # Create a subparser for the "Advanced Options" action
@@ -119,33 +139,62 @@ def phynteny_parsers(subparsers):
         gooey_options=TEXT_THEME
     )
 
+def collect_fasta_files(args):
+    file_paths = []
+    
+    # Collect specific files from MultiFileChooser
+    if hasattr(args, 'files') and args.files:
+        if isinstance(args.files, list):
+            file_paths.extend(args.files)
+        elif isinstance(args.files, str):
+            # Fallback just in case Gooey returns a space/semicolon-separated string
+            for f in args.files.replace(';', ' ').split():
+                file_paths.append(f)
+                
+    # Collect files from DirChooser folder scan
+    if hasattr(args, 'folder') and args.folder and os.path.isdir(args.folder):
+        for f in os.listdir(args.folder):
+            if f.endswith(('.fasta', '.fa', '.fna', '.gbk')):
+                file_paths.append(os.path.join(args.folder, f))
+                
+    # Return a deduplicated list of absolute paths
+    return list(set(file_paths))
+
 def run_workflow(subparsers, args):
     # Determine which action was selected and execute the corresponding workflow
     if args.action in ['Pharokka', 'Phold', 'Phynteny']:
-        filename = os.path.basename(args.fasta_file)
-        genome_name = os.path.splitext(filename)[0]
+        fasta_files = collect_fasta_files(args)
+        
+        if not fasta_files:
+            print("No valid FASTA files found.")
+            return
 
+        target_outputs = []
         target_dir = DEFAULT_GENOME_DIR
         os.makedirs(target_dir, exist_ok=True)
-        destination_path = os.path.join(target_dir, f"{genome_name}.fasta")
 
-        if os.path.abspath(args.fasta_file) != os.path.abspath(destination_path):
-            shutil.copy(args.fasta_file, destination_path)
-            print(f"Copied {args.fasta_file} to {destination_path}")
+        for file in fasta_files:
+            filename = os.path.basename(file)
+            genome_name = os.path.splitext(filename)[0]
+            destination_path = os.path.join(target_dir, f"{genome_name}.fasta")
 
-        if args.action == 'Pharokka':
-            target_output = f"results/{genome_name}/pharokka"
-            print(f"Running Pharokka workflow for {genome_name}")
-        
-        elif args.action == 'Phold':
-            target_output = f"results/{genome_name}/phold"
-            print(f"Running Phold workflow for {genome_name}")
-        
-        elif args.action == 'Phynteny':
-            target_output = f"results/{genome_name}/phynteny"
-            print(f"Running Phynteny workflow for {genome_name}")
+            if os.path.abspath(file) != os.path.abspath(destination_path):
+                shutil.copy(file, destination_path)
+                print(f"Copied {file} to {destination_path}")
 
-        cmd = f"snakemake {target_output} --cores {args.cores} --use-conda"
+            # Determine the target output based on the selected action
+            if args.action == 'Pharokka':
+                target_outputs.append(f"results/{genome_name}/pharokka")
+                print(f"Running Pharokka workflow for {genome_name}")
+            elif args.action == 'Phold':
+                target_outputs.append(f"results/{genome_name}/phold")
+                print(f"Running Phold workflow for {genome_name}")
+            elif args.action == 'Phynteny':
+                target_outputs.append(f"results/{genome_name}/phynteny")
+                print(f"Running Phynteny workflow for {genome_name}")
+
+        targets_str = ' '.join(target_outputs)
+        cmd = f"snakemake {targets_str} --cores {args.cores} --use-conda"
         print(f"Executing command: {cmd}")
         subprocess.run(cmd, shell=True)
 
@@ -167,8 +216,6 @@ def main():
 
     # Execute the selected workflow
     run_workflow(subparsers, args)
-
-
 
 if __name__ == "__main__":
     main()
