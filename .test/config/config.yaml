@@ -1,0 +1,10 @@
+
+databases:
+  pharokka: "workflow/databases/pharokka"
+  phold: "workflow/databases/phold"
+  phynteny: "workflow/databases/phynteny/models"
+
+threads:
+  pharokka: 2
+  phold: 2
+  phynteny: 2
