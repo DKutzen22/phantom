@@ -12,7 +12,7 @@ rule pharokka:
     log:
         "logs/pharokka/{genome}.log"
     conda:
-        "workflow/envs/pharokka.yaml"
+        ENV["pharokka"]
     shell:
         """
         mkdir -p {output.outdir}
@@ -38,7 +38,7 @@ rule phold:
     log:
         "logs/phold/{genome}.log"
     conda:
-        "workflow/envs/phold.yaml"
+        ENV["phold"]
     shell:
         """
         mkdir -p {output.outdir}
@@ -64,7 +64,7 @@ rule phynteny:
     log:
         "logs/phynteny/{genome}.log"
     conda:
-        "workflow/envs/phynteny.yaml"
+        ENV["phynteny"]
     shell:
         """
         mkdir -p {output.outdir}

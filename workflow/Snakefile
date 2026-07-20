@@ -2,11 +2,16 @@ from snakemake.io import glob_wildcards
 
 configfile: "config/config.yaml"
 
+ENV = {
+    name: f"{workflow.basedir}/{path}"
+    for name, path in config["environments"].items()
+}
+
 include: "rules/install.smk"
 include: "rules/annotation.smk"
 
-GENOMES = glob_wildcards("workflow/data/genomes/{genome}.fasta").genome
+GENOMES = glob_wildcards("Input/{genome}.fasta").genome
 
 rule all:
     input:
-        expand("results/{genome}/phynteny", genome=GENOMES)
+        expand("Output/{genome}/phynteny", genome=GENOMES)
