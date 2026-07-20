@@ -37,7 +37,12 @@ To do this, please run the following commands, replacing N with the desired core
 ```bash
 snakemake install_pharokka --cores N --use-conda
 snakemake install_phold --cores N --use-conda
+snakemake install_phynteny --cores N --use-conda
 ```
 
-
-https://github.com/banesullivan/README
+### Running the Workflow
+To run the workflow, make sure .fasta files are placed in the 'Input' folder and the run the following command,
+replacing N with the desired cores for this run.
+```bash
+snakemake --cores N --use-conda
+```
