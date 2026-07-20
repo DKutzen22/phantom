@@ -65,7 +65,7 @@ jobs:
           # Working directory the action `cd`s into before running Snakemake.
           # Point this at the directory containing your test/config fixtures
           # (commonly a `.test` folder) so relative paths in the Snakefile resolve.
-          directory: ".test"
+          directory: "."
 
           # Path (relative to `directory` unless absolute) to the Snakefile that
           # defines the workflow's rules and entry point.
@@ -142,7 +142,7 @@ jobs:
       - name: Snakemake dry-run
         uses: snakemake/snakemake-github-action@v2
         with:
-          directory: ".test"
+          directory: "."
           snakefile: "workflow/Snakefile"
 
           # `--sdm conda` (software deployment method) tells Snakemake to create
@@ -217,7 +217,7 @@ jobs:
       - name: Generate and verify containerized environment spec
         uses: snakemake/snakemake-github-action@v2
         with:
-          directory: ".test"
+          directory: "."
           snakefile: "workflow/Snakefile"
 
           # Switches the action from its default `run` behavior to generating a
