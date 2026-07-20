@@ -1,0 +1,254 @@
+# .github/workflows/snakemake-ci.yml
+#
+# CI pipeline for a Snakemake workflow repository.
+# Runs three separate jobs on every push / PR to main:
+#   1. lint       - static validation of the workflow (rules, style, best practices)
+#   2. dry-run    - builds the DAG and validates it without executing any rules
+#   3. containerize - verifies that all rule-level conda envs can be resolved into
+#                      a single container image spec (Dockerfile), catching
+#                      broken/unpinned environment.yaml files early
+#
+# Uses the official snakemake/snakemake-github-action@v2, which internally sets up
+# a Conda/Mamba environment (via conda-incubator/setup-miniconda) and installs
+# Snakemake itself before invoking it — you do not need to install Snakemake yourself.
+
+name: Snakemake CI
+
+# --- Triggers -----------------------------------------------------------
+on:
+  push:
+    branches: [main]          # run on every push to main
+  pull_request:
+    branches: [main]          # run on every PR targeting main
+  workflow_dispatch: {}       # allow manual runs from the Actions tab
+
+# Cancel older in-progress runs for the same branch/PR when new commits land,
+# so CI minutes aren't wasted re-testing stale commits.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  # =========================================================================
+  # JOB 1: LINT
+  # Runs `snakemake --lint` against the workflow to catch style problems,
+  # missing wildcards, unpinned software versions, and other anti-patterns.
+  # This does NOT execute rules or resolve the DAG, so it's the fastest check
+  # and a good first gate before the more expensive jobs below run.
+  # =========================================================================
+  lint:
+    name: Lint workflow
+    runs-on: ubuntu-latest
+    env:
+      CACHE_NUMBER: 0   # bump to force-bust the cache below
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        # Pulls the repo contents (Snakefile, rules/, envs/, config/) onto the runner.
+
+      # Every job below installs Snakemake itself from Conda (the action does this
+      # internally via conda-incubator/setup-miniconda). Caching ~/conda_pkgs_dir
+      # here means that download/link step is skipped on a cache hit. Keyed on the
+      # pinned `snakemake-version` below, so bumping that version naturally busts it.
+      - name: Cache Conda package downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/conda_pkgs_dir
+          key: ${{ runner.os }}-conda-pkgs-${{ env.CACHE_NUMBER }}-snakemake-9.23.1
+          restore-keys: |
+            ${{ runner.os }}-conda-pkgs-${{ env.CACHE_NUMBER }}-
+
+      - name: Lint Snakemake workflow
+        uses: snakemake/snakemake-github-action@v2
+        with:
+          # Working directory the action `cd`s into before running Snakemake.
+          # Point this at the directory containing your test/config fixtures
+          # (commonly a `.test` folder) so relative paths in the Snakefile resolve.
+          directory: ".test"
+
+          # Path (relative to `directory` unless absolute) to the Snakefile that
+          # defines the workflow's rules and entry point.
+          snakefile: "workflow/Snakefile"
+
+          # Extra CLI flags passed straight through to the `snakemake` command.
+          # `--lint` runs Snakemake's built-in linter and exits non-zero if it
+          # finds issues, which fails this job and blocks the PR.
+          args: "--lint"
+
+          # Pinned so this job's Conda solve matches the pinned version used in
+          # dry-run/containerize below, keeping the pkgs-dir cache key meaningful
+          # and giving reproducible lint results across runs.
+          snakemake-version: "9.23.1"
+
+  # =========================================================================
+  # JOB 2: DRY-RUN
+  # Builds the full dependency graph (DAG) with `--dry-run` (`-n`) to confirm
+  # every rule's inputs/outputs resolve correctly and the workflow is
+  # internally consistent — without actually executing any shell commands,
+  # scripts, or notebooks. Also sets up Conda-managed rule environments so
+  # any `--use-conda` / `sdm conda` misconfiguration surfaces here too.
+  # Depends on `lint` so we don't waste time dry-running a workflow that
+  # already failed style checks.
+  # =========================================================================
+  dry-run:
+    name: Dry-run DAG validation
+    needs: lint
+    runs-on: ubuntu-latest
+    # Env vars used to build cache keys below. Bump CACHE_NUMBER any time you
+    # want to force-invalidate the caches (e.g. after a bad cache got saved).
+    env:
+      CACHE_NUMBER: 0
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # --- Cache 1: raw Conda package downloads --------------------------
+      # This is the directory conda-incubator/setup-miniconda (used internally
+      # by snakemake-github-action) downloads .tar.bz2/.conda package files into
+      # before installing them. Restoring it lets conda skip re-downloading the
+      # packages needed to build the top-level "snakemake" install environment
+      # AND every per-rule conda env, even if it still has to re-solve/link them.
+      # Keyed on the pinned Snakemake version plus a hash of every rule's
+      # environment.yaml, so any change to the declared dependencies busts it.
+      - name: Cache Conda package downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/conda_pkgs_dir
+          key: ${{ runner.os }}-conda-pkgs-${{ env.CACHE_NUMBER }}-snakemake-9.23.1-${{ hashFiles('workflow/envs/**') }}
+          restore-keys: |
+            ${{ runner.os }}-conda-pkgs-${{ env.CACHE_NUMBER }}-snakemake-9.23.1-
+            ${{ runner.os }}-conda-pkgs-${{ env.CACHE_NUMBER }}-
+
+      # --- Cache 2: fully solved Snakemake per-rule conda environments -----
+      # When `--sdm conda` builds an environment, Snakemake stores it under
+      # `<directory>/.snakemake/conda/<md5-of-environment.yaml>` (and archives
+      # under `.snakemake/conda-archive`). If this directory is restored and the
+      # hash of a rule's environment.yaml is unchanged, Snakemake finds the env
+      # already in place and skips solving/creating it entirely — this is the
+      # single biggest CI speedup, since it avoids conda's dependency solver.
+      # `directory` here MUST match the `directory:` input passed to the action
+      # below, since that's the working dir Snakemake runs `--sdm conda` from.
+      - name: Cache Snakemake conda environments
+        uses: actions/cache@v4
+        with:
+          path: |
+            .test/.snakemake/conda
+            .test/.snakemake/conda-archive
+          key: ${{ runner.os }}-snakemake-envs-${{ env.CACHE_NUMBER }}-${{ hashFiles('workflow/envs/**') }}
+          restore-keys: |
+            ${{ runner.os }}-snakemake-envs-${{ env.CACHE_NUMBER }}-
+
+      - name: Snakemake dry-run
+        uses: snakemake/snakemake-github-action@v2
+        with:
+          directory: ".test"
+          snakefile: "workflow/Snakefile"
+
+          # `--sdm conda` (software deployment method) tells Snakemake to create
+          # a dedicated Conda environment per rule that declares a `conda:` directive,
+          # using the environment.yaml files referenced in your rules
+          # (e.g. workflow/envs/*.yaml). This is the modern replacement for the
+          # older `--use-conda` flag and is what actually exercises your Conda
+          # environment specs during CI, even in a dry-run.
+          #
+          # `--conda-create-envs-only` builds/solves each declared Conda
+          # environment but does not run any rule, keeping this job focused on
+          # environment resolution rather than full execution.
+          #
+          # `-n` / `--dry-run` prints the execution plan and validates the DAG
+          # without running any commands — this is the actual "dry-run test".
+          #
+          # `--cores 1` is required by Snakemake even in dry-run mode to size
+          # the (unused) scheduler; 1 is sufficient since nothing executes.
+          #
+          # `-p` (`--printshellcmds`) prints the shell command each rule would
+          # run, which is useful for debugging a failed dry-run in the Actions log.
+          args: "--sdm conda --conda-create-envs-only --dry-run --cores 1 -p"
+
+          # Optional shell commands to run before Snakemake executes — e.g.
+          # creating dummy input files so the DAG has something to resolve
+          # against in a stripped-down CI fixture directory.
+          stagein: |
+            mkdir -p .test/data
+            touch .test/data/sample.fastq
+
+          # If the run fails, print `df -h` and per-directory disk usage for the
+          # working directory. Useful for diagnosing CI runners that run out of
+          # space while solving/caching Conda environments.
+          show-disk-usage-on-error: true
+
+          # Pin the Snakemake version installed by the action for reproducible
+          # CI results across runs (avoids surprise breakage from a new
+          # Snakemake release). Omit or set to "*" to always use the latest.
+          snakemake-version: "9.23.1"
+
+  # =========================================================================
+  # JOB 3: CONTAINERIZE
+  # Uses Snakemake's `--containerize` mode (via `task: containerize`) to
+  # merge every rule's `conda:` environment.yaml into a single reproducible
+  # container recipe. This validates that all environment specs are
+  # resolvable together and gives you an artifact you could use to build a
+  # real container image for the workflow. Also depends on `lint`, and runs
+  # in parallel with `dry-run` since both only need the lint job to have passed.
+  # =========================================================================
+  containerize:
+    name: Verify container environment spec
+    needs: lint
+    runs-on: ubuntu-latest
+    env:
+      CACHE_NUMBER: 0
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # `--containerize` only reads each rule's environment.yaml to emit install
+      # commands into the Dockerfile — it doesn't solve/build the envs on the
+      # runner — so only the top-level Snakemake install benefits from caching
+      # here. Same key scheme as the lint job so this shares that cache entry.
+      - name: Cache Conda package downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/conda_pkgs_dir
+          key: ${{ runner.os }}-conda-pkgs-${{ env.CACHE_NUMBER }}-snakemake-9.23.1
+          restore-keys: |
+            ${{ runner.os }}-conda-pkgs-${{ env.CACHE_NUMBER }}-
+
+      - name: Generate and verify containerized environment spec
+        uses: snakemake/snakemake-github-action@v2
+        with:
+          directory: ".test"
+          snakefile: "workflow/Snakefile"
+
+          # Switches the action from its default `run` behavior to generating a
+          # container image specification instead of executing the workflow.
+          # Valid values: "run" (default) or "containerize".
+          task: "containerize"
+
+          # Chooses the recipe format the action writes to disk:
+          #   "dockerfile" (default) -> writes ./Dockerfile
+          #   "apptainer"            -> writes ./apptainer.def
+          # This exercises the same Conda env resolution path as `--sdm conda`,
+          # so a broken/unpinned environment.yaml in any rule will fail this step.
+          containerize-args: "dockerfile"
+
+          # Installs Apptainer/Singularity on the Ubuntu runner before running.
+          # Set to "true" if you build/test an apptainer.def recipe and want to
+          # validate it actually builds; not needed for a plain Dockerfile check.
+          install-apptainer: false
+
+          # Same version pin as the dry-run job, kept consistent so the
+          # generated container spec matches what dry-run actually validated.
+          snakemake-version: "9.23.1"
+
+      - name: Upload generated container spec
+        uses: actions/upload-artifact@v4
+        with:
+          # Name shown in the workflow run's "Artifacts" section.
+          name: snakemake-container-spec
+          # The recipe file the action writes to the repo root ("Dockerfile" for
+          # the default containerize-args, "apptainer.def" if apptainer is chosen).
+          path: Dockerfile
+          # Fail the workflow if the expected file wasn't produced, which itself
+          # is a signal that containerization silently failed upstream.
+          if-no-files-found: error  
