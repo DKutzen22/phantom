@@ -225,7 +225,7 @@ ENTER/
 workflow/data/genomes/*.fasta
 
 # Outputs
-results/*
+Output/*
 
 # Snakemake
 .snakemake/

@@ -6,7 +6,7 @@ rule install_pharokka:
     log:
         "logs/pharokka/install_databases.log"
     conda:
-        "workflow/envs/pharokka.yaml"
+        ENV["pharokka"]
     shell:
         """
         mkdir -p {output.outdir}
@@ -23,7 +23,7 @@ rule install_phold:
     log:
         "logs/phold/install_databases.log"
     conda:
-        "workflow/envs/phold.yaml"
+        ENV["phold"]
     shell:
         """
         mkdir -p {output.outdir}
@@ -40,7 +40,7 @@ rule install_phynteny:
     log:
         "logs/phynteny/install_databases.log"
     conda:
-        "workflow/envs/phynteny.yaml"
+        ENV["phynteny"]
     shell:
         """
         mkdir -p {output.outdir}
