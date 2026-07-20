@@ -1,5 +1,5 @@
 name: phold
-channel_priority: felxible
+channel_priority: flexible
 channels:
   - bioconda
   - conda-forge
