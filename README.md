@@ -1,6 +1,8 @@
 # Phantom
 ### A Snakemake workflow for detecting safety concerns in phage therapy candidates
 
+[![Workflow Health](https://github.com/DKutzen22/phantom/actions/workflows/snakemake-ci.yml/badge.svg)](https://github.com/DKutzen22/phantom/actions/workflows/snakemake-ci.yml)
+
 ## Setup
 
 Phantom makes use of the Conda package manager in order to create and manage software and environments. Below are the steps to install Conda for your device
