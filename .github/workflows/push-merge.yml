@@ -12,7 +12,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: push-merge
-        uses: bambamboole/gha-upmerge@master
+        uses: bambamboole/gha-upmerge@latest
         with:
           from_branch: 'dev'
           to_branch: 'ui'
