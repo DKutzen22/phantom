@@ -1,8 +1,7 @@
 name: phold
-channel_priority: flexible
 channels:
-  - bioconda
   - conda-forge
+  - bioconda
   - defaults
 dependencies:
   - python>=3.10,<3.12
