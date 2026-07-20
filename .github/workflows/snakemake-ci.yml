@@ -12,7 +12,7 @@
 # a Conda/Mamba environment (via conda-incubator/setup-miniconda) and installs
 # Snakemake itself before invoking it — you do not need to install Snakemake yourself.
 
-name: Workflow Status
+name: Phantom - Workflow Health
 
 # --- Triggers -----------------------------------------------------------
 on:
