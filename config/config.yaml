@@ -3,14 +3,17 @@ databases:
   pharokka: "workflow/databases/pharokka"
   phold: "workflow/databases/phold"
   phynteny: "workflow/databases/phynteny/models"
+  defense_finder: "workflow/databases/defense_finder"
 
 threads:
   pharokka: 2
   phold: 2
   phynteny: 2
+  defense_finder: 2
 
 environments:
   pharokka: "envs/pharokka.yaml"
   phold: "envs/phold.yaml"
   phynteny: "envs/phynteny.yaml"
   bacphlip: "envs/bacphlip.yaml"
+  defense_finder: "envs/defense_finder.yaml"

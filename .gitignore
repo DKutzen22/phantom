@@ -222,7 +222,7 @@ __marimo__/
 ENTER/
 
 # Inputs
-workflow/data/genomes/*.fasta
+Input/*.fasta
 
 # Outputs
 Output/*

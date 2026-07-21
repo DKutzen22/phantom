@@ -48,3 +48,18 @@ rule install_phynteny:
         -o {output.outdir} \
         2> {log}
         """
+
+rule install_defense_finder:
+    output:
+        outdir = directory("workflow/databases/defense_finder")
+    log:
+        "logs/defense_finder/install_databases.log"
+    conda:
+        ENV["defense_finder"]
+    shell:
+        """
+        mkdir -p {output.outdir}
+        defense-finder update \
+        --models-dir {output.outdir} \
+        2> {log}
+        """
