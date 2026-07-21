@@ -13,3 +13,4 @@ environments:
   pharokka: "envs/pharokka.yaml"
   phold: "envs/phold.yaml"
   phynteny: "envs/phynteny.yaml"
+  bacphlip: "envs/bacphlip.yaml"

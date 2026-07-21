@@ -9,6 +9,7 @@ ENV = {
 
 include: "rules/install.smk"
 include: "rules/annotation.smk"
+include: "rules/safety.smk"
 
 GENOMES = glob_wildcards("Input/{genome}.fasta").genome
 
