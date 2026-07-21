@@ -226,6 +226,7 @@ Input/*.fasta
 
 # Outputs
 Output/*
+.prt
 
 # Snakemake
 .snakemake/
