@@ -8,3 +8,8 @@ threads:
   pharokka: 2
   phold: 2
   phynteny: 2
+
+environments:
+  pharokka: "envs/pharokka.yaml"
+  phold: "envs/phold.yaml"
+  phynteny: "envs/phynteny.yaml"

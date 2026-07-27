@@ -1,10 +1,10 @@
 
 rule pharokka:
     input:
-        genome = "workflow/data/genomes/{genome}.fasta"
+        genome = "Input/{genome}.fasta"
     output:
-        outdir = directory("results/{genome}/pharokka"),
-        gbk = "results/{genome}/pharokka/pharokka.gbk"
+        outdir = directory("Output/{genome}/pharokka"),
+        gbk = "Output/{genome}/pharokka/pharokka.gbk"
     params:
         db = config["databases"]["pharokka"]
     threads:
@@ -12,7 +12,7 @@ rule pharokka:
     log:
         "logs/pharokka/{genome}.log"
     conda:
-        "envs/pharokka.yaml"
+        ENV["pharokka"]
     shell:
         """
         mkdir -p {output.outdir}
@@ -27,10 +27,10 @@ rule pharokka:
 
 rule phold:
     input:
-        gbk = "results/{genome}/pharokka/pharokka.gbk"
+        gbk = "Output/{genome}/pharokka/pharokka.gbk"
     output:
-        outdir = directory("results/{genome}/phold"),
-        gbk = "results/{genome}/phold/phold.gbk"
+        outdir = directory("Output/{genome}/phold"),
+        gbk = "Output/{genome}/phold/phold.gbk"
     params:
         db = config["databases"]["phold"]
     threads:
@@ -38,7 +38,7 @@ rule phold:
     log:
         "logs/phold/{genome}.log"
     conda:
-        "envs/phold.yaml"
+        ENV["phold"]
     shell:
         """
         mkdir -p {output.outdir}
@@ -54,9 +54,9 @@ rule phold:
 
 rule phynteny:
     input:
-        gbk = "results/{genome}/phold/phold.gbk"
+        gbk = "Output/{genome}/phold/phold.gbk"
     output:
-        outdir = directory("results/{genome}/phynteny")
+        outdir = directory("Output/{genome}/phynteny")
     params:
         db = config["databases"]["phynteny"]
     threads:
@@ -64,7 +64,7 @@ rule phynteny:
     log:
         "logs/phynteny/{genome}.log"
     conda:
-        "envs/phynteny.yaml"
+        ENV["phynteny"]
     shell:
         """
         mkdir -p {output.outdir}

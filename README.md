@@ -1,6 +1,8 @@
 # Phantom
 ### A Snakemake workflow for detecting safety concerns in phage therapy candidates
 
+[![Workflow Health](https://github.com/DKutzen22/phantom/actions/workflows/snakemake-ci.yml/badge.svg)](https://github.com/DKutzen22/phantom/actions/workflows/snakemake-ci.yml)
+
 ## Setup
 
 Phantom makes use of the Conda package manager in order to create and manage software and environments. Below are the steps to install Conda for your device
@@ -29,4 +31,18 @@ If you don't see '(snakemake_env)' before $(username) then run this command to e
 conda activate snakemake_env
 ```
 
-https://github.com/banesullivan/README
+### Databases
+Before you can run any of the rules, you'll need to install the necessary databases.
+To do this, please run the following commands, replacing N with the desired cores.
+```bash
+snakemake install_pharokka --cores N --use-conda
+snakemake install_phold --cores N --use-conda
+snakemake install_phynteny --cores N --use-conda
+```
+
+### Running the Workflow
+To run the workflow, make sure .fasta files are placed in the 'Input' folder and the run the following command,
+replacing N with the desired cores for this run.
+```bash
+snakemake --cores N --use-conda
+```
