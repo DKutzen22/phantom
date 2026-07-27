@@ -15,4 +15,4 @@ GENOMES = glob_wildcards("Input/{genome}.fasta").genome
 
 rule all:
     input:
-        expand("Output/{genome}/phynteny", genome=GENOMES)
+        expand("Output/{genome}/defense_finder", genome=GENOMES)
