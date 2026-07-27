@@ -14,7 +14,7 @@ if project_root not in sys.path:
 from workflow.scripts.fasta import genbank
 
 # Default directory for genome data
-DEFAULT_GENOME_DIR = os.path.abspath("workflow/data/genomes")
+DEFAULT_GENOME_DIR = os.path.abspath("Input")
 os.makedirs(DEFAULT_GENOME_DIR, exist_ok=True)
 
 # Define a theme for the Gooey interface
@@ -147,6 +147,20 @@ def phynteny_parsers(subparsers):
         gooey_options=TEXT_THEME
     )
 
+def genbank_parsers(subparsers):
+
+    genbank_parser = subparsers.add_parser('GenBank', help='Download GenBank records by accession')
+    genbank_inputs = genbank_parser.add_argument_group(
+        "GenBank File Input", 
+        "Enter Accession Numbers",
+        gooey_options=TEXT_THEME
+    )
+    genbank_inputs.add_argument(
+        "accession_id",
+        help="Enter NCBI Accession IDs separated by commas (e.g., NC_000913, NG_000001)",
+        gooey_options=TEXT_THEME
+    )
+
 def collect_fasta_files(args):
     file_paths = []
     
@@ -206,6 +220,17 @@ def run_workflow(subparsers, args):
         print(f"Executing command: {cmd}")
         subprocess.run(cmd, shell=True)
 
+    elif args.action == 'GenBank':
+        raw_input = args.accession_id
+        accession_list = raw_input.replace(',', ' ').split()
+        for accession_num in accession_list:
+            print(f"Fetching GenBank record for accession: {accession_num}...")
+            try:
+                seqrecord = genbank.genome_scraping(accession_num)
+                output_path = genbank.write_fasta(seqrecord, DEFAULT_GENOME_DIR)
+                print(f"Wrote {accession_num} -> {output_path}")
+            except Exception as e:
+                print(f"Failed to fetch {accession_num}: {e}")
     else:
         print("No valid action selected. Please choose either 'Pharokka', 'Phold', or 'Phynteny'.")
 
@@ -218,6 +243,7 @@ def main():
     pharokka_parsers(subparsers)
     phold_parsers(subparsers)
     phynteny_parsers(subparsers)
+    genbank_parsers(subparsers)
 
     # Declare the arguments for the main parser
     args = parser.parse_args()

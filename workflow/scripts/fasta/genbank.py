@@ -36,8 +36,8 @@ def run_parser():
     )
     parser.add_argument(
         "-o", "--output-dir",
-        default="workflow/data/genomes",
-        help="Directory to write FASTA files into (default: workflow/data/genomes)"
+        default="Input",
+        help="Directory to write FASTA files into (default: Input)"
     )
     args = parser.parse_args()
 
