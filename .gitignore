@@ -246,3 +246,7 @@ cache
 
 # results
 results
+
+# input & output files
+Input/*
+Output/*
