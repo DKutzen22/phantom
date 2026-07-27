@@ -242,3 +242,10 @@ workflow/databases/*
 
 # cache
 cache
+
+# results
+results
+
+# input & output
+Input
+Output
