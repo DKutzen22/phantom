@@ -10,7 +10,8 @@ rule pharokka:
     threads:
         config["threads"]["pharokka"]
     log:
-        "logs/pharokka/{genome}.log"
+        errout = "logs/pharokka/{genome}.log",
+        stdout = "Output/{genome}/phold/phold.log"
     conda:
         ENV["pharokka"]
     shell:
@@ -21,8 +22,9 @@ rule pharokka:
         -o {output.outdir} \
         -f \
         -d {params.db} \
-        -t {threads}
-        2> {log}
+        -t {threads} \
+        > {log.stdout} \
+        2> {log.errout}
         """
 
 rule phold:
@@ -36,20 +38,22 @@ rule phold:
     threads:
         config["threads"]["phold"]
     log:
-        "logs/phold/{genome}.log"
+        errout = "logs/phold/{genome}.log",
+        stdout = "Output/{genome}/phold/phold.log"
     conda:
         ENV["phold"]
     shell:
         """
         mkdir -p {output.outdir}
         phold run \
-            -i {input.gbk} \
-            -o {output.outdir} \
-            -t {threads} \
-            -d {params.db} \
-            -f \
-            --cpu \
-            2> {log}
+        -i {input.gbk} \
+        -o {output.outdir} \
+        -t {threads} \
+        -d {params.db} \
+        -f \
+        --cpu \
+        1> {log.stdout} \
+        2> {log.errout}
         """
 
 rule phynteny:
@@ -62,16 +66,18 @@ rule phynteny:
     threads:
         config["threads"]["phynteny"]
     log:
-        "logs/phynteny/{genome}.log"
+        errout = "logs/phynteny/{genome}.log",
+        stdout = "Output/{genome}/phynteny/phynteny.log"
     conda:
         ENV["phynteny"]
     shell:
         """
         mkdir -p {output.outdir}
         phynteny_transformer \
-            {input.gbk} \
-            -o {output.outdir} \
-            -m {params.db} \
-            -f \
-            2> {log}
+        {input.gbk} \
+        -o {output.outdir} \
+        -m {params.db} \
+        -f \
+        1> {log.stdout} \
+        2> {log.errout}
         """
