@@ -1,17 +1,33 @@
 
+rule install_pharokka:
+    output:
+        db = directory("workflow/databases/pharokka")
+    threads:
+        config["threads"]["pharokka"]
+    log:
+        "logs/pharokka/install_databases.log"
+    conda:
+        ENV["pharokka"]
+    shell:
+        """
+        mkdir -p {output.db}
+        pharokka install \
+        -o {output.db} \
+        2> {log}
+        """
+
 rule pharokka:
     input:
-        genome = "Input/{genome}.fasta"
+        genome = "Input/{genome}.fasta",
+        db = rules.install_pharokka.output.db
     output:
         outdir = directory("Output/{genome}/pharokka"),
         gbk = "Output/{genome}/pharokka/pharokka.gbk"
-    params:
-        db = config["databases"]["pharokka"]
     threads:
         config["threads"]["pharokka"]
     log:
         errout = "logs/pharokka/{genome}.log",
-        stdout = "Output/{genome}/phold/phold.log"
+        stdout = "Output/{genome}/pharokka/pharokka.log"
     conda:
         ENV["pharokka"]
     shell:
@@ -21,20 +37,36 @@ rule pharokka:
         -i {input.genome} \
         -o {output.outdir} \
         -f \
-        -d {params.db} \
+        -d {input.db} \
         -t {threads} \
         > {log.stdout} \
         2> {log.errout}
         """
 
+rule install_phold:
+    output:
+        db = directory("workflow/databases/phold")
+    threads:
+        config["threads"]["phold"]
+    log:
+        "logs/phold/install_databases.log"
+    conda:
+        ENV["phold"]
+    shell:
+        """
+        mkdir -p {output.db}
+        phold install \
+        -d {output.db} \
+        2> {log}
+        """
+
 rule phold:
     input:
-        gbk = "Output/{genome}/pharokka/pharokka.gbk"
+        gbk = "Output/{genome}/pharokka/pharokka.gbk",
+        db = rules.install_phold.output.db
     output:
         outdir = directory("Output/{genome}/phold"),
         gbk = "Output/{genome}/phold/phold.gbk"
-    params:
-        db = config["databases"]["phold"]
     threads:
         config["threads"]["phold"]
     log:
@@ -49,20 +81,36 @@ rule phold:
         -i {input.gbk} \
         -o {output.outdir} \
         -t {threads} \
-        -d {params.db} \
+        -d {input.db} \
         -f \
         --cpu \
         1> {log.stdout} \
         2> {log.errout}
         """
 
+rule install_phynteny:
+    output:
+        db = directory("workflow/databases/phynteny")
+    threads:
+        config["threads"]["phynteny"]
+    log:
+        "logs/phynteny/install_databases.log"
+    conda:
+        ENV["phynteny"]
+    shell:
+        """
+        mkdir -p {output.db}
+        install_models \
+        -o {output.db} \
+        2> {log}
+        """
+
 rule phynteny:
     input:
-        gbk = "Output/{genome}/phold/phold.gbk"
+        gbk = "Output/{genome}/phold/phold.gbk",
+        db = rules.install_phynteny.output.db
     output:
         outdir = directory("Output/{genome}/phynteny")
-    params:
-        db = config["databases"]["phynteny"]
     threads:
         config["threads"]["phynteny"]
     log:
@@ -76,7 +124,7 @@ rule phynteny:
         phynteny_transformer \
         {input.gbk} \
         -o {output.outdir} \
-        -m {params.db} \
+        -m {input.db} \
         -f \
         1> {log.stdout} \
         2> {log.errout}
