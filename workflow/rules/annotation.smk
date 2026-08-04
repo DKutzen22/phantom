@@ -1,4 +1,3 @@
-
 rule install_pharokka:
     output:
         db = directory("workflow/databases/pharokka")
