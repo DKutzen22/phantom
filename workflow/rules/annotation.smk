@@ -1,3 +1,5 @@
+GENOMES = glob_wildcards("Input/{genome}.fasta").genome
+
 rule install_pharokka:
     output:
         db = directory("workflow/databases/pharokka")
