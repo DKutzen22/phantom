@@ -34,7 +34,7 @@ def add_arguments(parser):
     )
     parser.add_argument(
         "--phageName",
-        help="Define phage(s) to run (e.g., MN013074, MN013075, MN013076)"
+        help="Define phage(s) to run seperated by spaces(e.g., MN013074 MN013075 MN013076)"
     )
 
 # A function that takes the input of the parser and returns which program will be run
@@ -46,15 +46,14 @@ def program_use(args):
     elif args.pharokka:
         return "pharokka"
 
-def parser_preparation(args, parser):
-    phage_list
+def get_files_in_phageName(args, program):
+    target_outputs = []
+    phage_list = args.phageName.split(" ")
+    for phage in phage_list:
+        target_outputs.append(f"Output/{phage}/{program}")
+    return target_outputs
 
-def main():
-    # Set up argument parser
-    parser = argparse.ArgumentParser()
-    add_arguments(parser)
-    args, snakemake_flags = parser.parse_known_args()
-
+def run_program(args, snakemake_flags):
     cmd = [
         "snakemake",
         f"--cores={args.cores}",
@@ -70,6 +69,14 @@ def main():
 
     print(cmd)
     subprocess.run(cmd)
+
+def main():
+    # Set up argument parser
+    parser = argparse.ArgumentParser()
+    add_arguments(parser)
+    args, snakemake_flags = parser.parse_known_args()
+
+
 
 if __name__ == "__main__":
     main()

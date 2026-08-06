@@ -42,6 +42,10 @@ rule pharokka:
         2> {log.errout}
         """
 
+rule pharokka_all:
+    input:
+        expand("Output/{genome}/pharokka", genome=GENOMES)
+
 rule install_phold:
     output:
         db = directory("workflow/databases/phold")
@@ -87,6 +91,10 @@ rule phold:
         2> {log.errout}
         """
 
+rule phold_all:
+    input:
+        expand("Output/{genome}/phold", genome=GENOMES)
+
 rule install_phynteny:
     output:
         db = directory("workflow/databases/phynteny")
@@ -128,3 +136,7 @@ rule phynteny:
         1> {log.stdout} \
         2> {log.errout}
         """
+
+rule phynteny_all:
+    input:
+        expand("Output/{genome}/phynteny", genome=GENOMES)
