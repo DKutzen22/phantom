@@ -1,29 +1,42 @@
 import sys
 import subprocess
 import argparse
+import shutil
+
+__version__ = "0.1.0"
 
 # A function to add arguments to the parser
 def add_arguments(parser):
     parser.add_argument(
-        "-p", "--phage-name",
-        help=("Define phage(s) to run seperated by commas(e.g., MN013074,MN013075,MN013076)."
-        " Ensure that the phage fasta file is in the Input folder")
+        "-v", "--version",
+        action="version",
+        version=f"%(prog)s {__version__}"
     )
     parser.add_argument(
+        "-p", "--phage-name",
+        nargs="+",  # Accepts multiple phage names
+        help=("Define phage(s) to run separated by commas(e.g., MN013074,MN013075,MN013076)."
+        " Ensure that the phage fasta file is in the Input folder")
+    )
+
+    # Add mutually exclusive group for program choice
+    program_choice = parser.add_mutually_exclusive_group(required=False)
+    program_choice.add_argument(
         "--pharokka",
         action="store_true",
         help="Run Pharokka"
     )
-    parser.add_argument(
+    program_choice.add_argument(
         "--phold",
         action="store_true",
         help="Run Phold"
     )
-    parser.add_argument(
+    program_choice.add_argument(
         "--phynteny",
         action="store_true",
         help="Run Phynteny"
     )
+
     parser.add_argument(
         "-t", "--target",
         dest = "target_file",
@@ -49,12 +62,9 @@ def program_use(args):
 
 # A function that takes the phage names and returns the target output files for Snakemake
 def get_files_in_phageName(args, program):
-    target_outputs = []
-    phage_list = args.phage_name.split(",")
-    print(args.phage_name)
-    for phage in phage_list:
-        target_outputs.append(f"Output/{phage}/{program}")
-    return target_outputs
+    raw_string = ",".join(args.phage_name)  # Join the list into a single string
+    phage_list = [p.strip() for p in raw_string.split(",") if p.strip()] # Splits input along commas and removes and white space
+    return [f"Output/{phage}/{program}" for phage in phage_list] # Builds the output list
 
 def run_program(args, snakemake_flags):
     cmd = [
@@ -68,20 +78,26 @@ def run_program(args, snakemake_flags):
         cmd.append(args.target_file)
     # adds phage names if -p or --phage-name flag is added
     elif args.phage_name:
-        for file in get_files_in_phageName(args, program_use(args)):
-            cmd.append(file)
+        cmd.extend(get_files_in_phageName(args, program_use(args)))
     else:
         cmd.append(f"{program_use(args)}_all")
 
     # allow snakemake flags to be used
     cmd.extend(snakemake_flags)
 
-    print(cmd)
-    subprocess.run(cmd)
+    print(f"Executing command: {' '.join(cmd)}")
+    result = subprocess.run(cmd)
+    sys.exit(result.returncode)
 
 def main():
+    if not shutil.which("snakemake"):
+        print("Error: 'snakemake' executable not found. Please activate the correct Conda environment.", file=sys.stderr)
+        sys.exit(1)
     # Set up argument parser
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Phantom Pipeline: A CLI wrapper for phage genome annotation.",
+        epilog="Any unrecognized arguments will be passed directly to Snakemake."
+    )
     add_arguments(parser)
     args, snakemake_flags = parser.parse_known_args()
     run_program(args, snakemake_flags)
