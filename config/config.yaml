@@ -1,10 +1,3 @@
-
-databases:
-  pharokka: "workflow/databases/pharokka"
-  phold: "workflow/databases/phold"
-  phynteny: "workflow/databases/phynteny/models"
-  defense_finder: "workflow/databases/defense_finder"
-
 threads:
   pharokka: 2
   phold: 2

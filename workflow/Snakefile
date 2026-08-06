@@ -7,7 +7,6 @@ ENV = {
     for name, path in config["environments"].items()
 }
 
-include: "rules/install.smk"
 include: "rules/annotation.smk"
 include: "rules/safety.smk"
 
