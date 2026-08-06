@@ -29,13 +29,35 @@ If you don't see '(snakemake_env)' before $(username) then run this command to e
 conda activate snakemake_env
 ```
 
-### Databases
-Before you can run any of the rules, you'll need to install the necessary databases.
-To do this, please run the following commands, replacing N with the desired cores.
-```bash
-snakemake install_pharokka --cores N --use-conda
-snakemake install_phold --cores N --use-conda
+### Using Phantom
+To set up the Phantom wrapper ensure you are in the phantom directory and enter this command
+
+```
+pip install -e .
 ```
 
+### Phantom Commands
+Before a fasta file can be processed it must be added to the Input directory. Once there the fasta file can be processed by running
+```
+phantom -p {file_name}
+```
+Or multiple files using
+```
+phantom -p {file1_name},{file2_name}
+```
+Or every file in the Input directory 
+```
+phantom
+```
+
+Doing this will run the entire Pharokka, Phold, and Phynteny pipeline.
+If you wish to run only Pharokka or Phold simple add the flag
+```
+phantom -p {file_name} --pharokka
+```
+or
+```
+phantom -p {file_name} --phold
+```
 
 https://github.com/banesullivan/README
