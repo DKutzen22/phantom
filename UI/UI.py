@@ -206,13 +206,13 @@ def run_workflow(subparsers, args):
 
             # Determine the target output based on the selected action
             if args.action == 'Pharokka':
-                target_outputs.append(f"results/{genome_name}/pharokka")
+                target_outputs.append(f"Output/{genome_name}/pharokka")
                 print(f"Running Pharokka workflow for {genome_name}")
             elif args.action == 'Phold':
-                target_outputs.append(f"results/{genome_name}/phold")
+                target_outputs.append(f"Output/{genome_name}/phold")
                 print(f"Running Phold workflow for {genome_name}")
             elif args.action == 'Phynteny':
-                target_outputs.append(f"results/{genome_name}/phynteny")
+                target_outputs.append(f"Output/{genome_name}/phynteny")
                 print(f"Running Phynteny workflow for {genome_name}")
 
         targets_str = ' '.join(target_outputs)
