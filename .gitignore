@@ -42,3 +42,5 @@ tempCodeRunnerFile.py
 # cache
 cache
 
+# Package Metadata
+phantom.egg-info/
