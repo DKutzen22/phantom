@@ -1,6 +1,6 @@
 from snakemake.io import glob_wildcards
 
-configfile: "config.yaml"
+configfile: "workflow/config.yaml"
 
 ENV = {
     name: f"{workflow.basedir}/{path}"
