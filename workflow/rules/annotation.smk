@@ -3,7 +3,7 @@ GENOMES = glob_wildcards("Input/{genome}.fasta").genome
 
 rule install_pharokka:
     output:
-        db = directory(f"{config["database"]["pharokka"]}")
+        db = directory(config["database"]["pharokka"])
     threads:
         config["threads"]["pharokka"]
     log:
@@ -59,7 +59,7 @@ rule pharokka_all:
 
 rule install_phold:
     output:
-        db = directory(f"{config["database"]["phold"]}")
+        db = directory(config["database"]["phold"])
     threads:
         config["threads"]["phold"]
     log:
@@ -116,7 +116,7 @@ rule phold_all:
 
 rule install_phynteny:
     output:
-        db = directory(f"{config["database"]["phynteny"]}")
+        db = directory(config["database"]["phynteny"])
     threads:
         config["threads"]["phynteny"]
     log:
@@ -129,7 +129,7 @@ rule install_phynteny:
         """
         echo "Installing Phynteny Database..."
 
-        mkdir -p {output.db}
+        mkdir -p {params.outdir}
         install_models \
         -o {params.outdir} \
         2> {log}
