@@ -1,53 +1,55 @@
 rule get_fasta_from_genbank:
-    input:
-        id = {genome}
     output:
         fasta = "Input/{genome}.fasta"
-    logs:
+    log:
+        f"{config["log"]["error_directory"]}/entrez/{{genome}}.log"
     conda:
         ENV["entrez"]
     params:
-        email = config["ncbi"]["email"]
-        api_key = config["ncbi"]["api_key"]
-        db = "nuccore"
+        email = config["ncbi"]["email"],
+        api_key = config["ncbi"]["api_key"],
+        db = "nuccore",
         format = "fasta"
     shell:
         """
+        echo -e "\e[1;36m[Phantom] Starting GenBank (fasta) Download for {wildcards.genome}...\e[0m"
 
         export EMAIL="{params.email}"
         export NCBI_API_KEY="{params.api_key}"
 
         efetch  -db {params.db} \
-                -id {input.id} \
+                -id {{genome}} \
                 -format {params.format} \
-                > {output.gbk} \
+                > {output.fasta} \
                 2> {log}
 
+        echo -e "\e[1;36m[Phantom] GenBank (fasta) Download Finished for {wildcards.genome}...\e[0m"
         """
 
 rule get_gbk_from_genbank:
-    input:
-        id = {genome}
     output:
         gbk = "Input/{genome}.gbk"
-    logs:
+    log:
+        f"{config["log"]["error_directory"]}/entrez/{{genome}}.log"
     conda:
         ENV["entrez"]
     params:
-        email = config["ncbi"]["email"]
-        api_key = config["ncbi"]["api_key"]
-        db = "nuccore"
+        email = config["ncbi"]["email"],
+        api_key = config["ncbi"]["api_key"],
+        db = "nuccore",
         format = "gb"
     shell:
         """
+        echo -e "\e[1;36m[Phantom] Starting GenBank (gbk) Download for {wildcards.genome}...\e[0m"
 
         export EMAIL="{params.email}"
         export NCBI_API_KEY="{params.api_key}"
 
         efetch  -db {params.db} \
-                -id {input.id} \
+                -id {{genome}} \
                 -format {params.format} \
                 > {output.gbk} \
                 2> {log}
 
+        echo -e "\e[1;36m[Phantom] GenBank (gbk) Download Finished for {wildcards.genome}...\e[0m"
         """
