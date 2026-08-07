@@ -1,0 +1,36 @@
+threads:
+  pharokka: 2
+  phold: 2
+  phynteny: 2
+  defense_finder: 2
+
+environments:
+  pharokka: "envs/pharokka.yaml"
+  phold: "envs/phold.yaml"
+  phynteny: "envs/phynteny.yaml"
+  bacphlip: "envs/bacphlip.yaml"
+  defense_finder: "envs/defense_finder.yaml"
+
+log:
+  error_directory: "workflow/logs"
+  standard_directory: "Output/{genome}"
+
+database:
+  pharokka: "workflow/databases/pharokka"
+  phold: "workflow/databases/phold"
+  phynteny: "workflow/databases/phynteny/models"
+  defense_finder: "workflow/databases/defense_finder"
+
+input:
+  pharokka: "Input/{genome}.fasta"
+  phold: "Output/{genome}/pharokka/pharokka.gbk"
+  phynteny: "Output/{genome}/phold/phold.gbk"
+  defense_finder: "Input/{genome}.fasta"
+
+output:
+  pharokka_dir: "Output/{genome}/pharokka"
+  pharokka_gbk: "Output/{genome}/pharokka/pharokka.gbk"
+  phold_dir: "Output/{genome}/phold"
+  phold_gbk: "Output/{genome}/phold/phold.gbk"
+  phynteny_dir: "Output/{genome}/phynteny"
+  defense_finder: "Output/{genome}/defense_finder"

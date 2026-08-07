@@ -1,0 +1,54 @@
+/root/github/phantom/.snakemake/conda/b56a62df9d9066a5de9e8b0a17f5c015_/lib/python3.14/site-packages/src/install_models.py:18: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+2026-08-07 14:26:59.170 | INFO     | src.install_models:instantiate_install:51 - Model installation directory (absolute path): /root/github/phantom/workflow/databases/phynteny/models
+2026-08-07 14:26:59.170 | WARNING  | src.install_models:check_db_installation:93 - Phynteny models are missing.
+2026-08-07 14:26:59.170 | INFO     | src.install_models:instantiate_install:61 - Some models are missing.
+2026-08-07 14:26:59.170 | INFO     | src.install_models:get_model_zenodo:325 - Models will be installed to: /root/github/phantom/workflow/databases/phynteny/models
+2026-08-07 14:26:59.170 | INFO     | src.install_models:get_model_zenodo:331 - Downloading tarball to: /root/github/phantom/workflow/databases/phynteny
+2026-08-07 14:26:59.170 | INFO     | src.install_models:get_model_zenodo:341 - Downloading Phynteny Models from https://zenodo.org/records/17336733/files/phynteny_transformer_models_2025-06-03.tar.gz.
+2026-08-07 14:26:59.170 | DEBUG    | src.install_models:get_model_zenodo:342 - path
+2026-08-07 14:26:59.170 | DEBUG    | src.install_models:get_model_zenodo:343 - https://zenodo.org/records/17336733/files/phynteny_transformer_models_2025-06-03.tar.gz
+2026-08-07 14:26:59.708 | INFO     | src.install_models:download:114 - Downloading file, total size: 222.05 MB
+2026-08-07 14:31:30.449 | INFO     | src.install_models:get_model_zenodo:350 - Phynteny Models tarball download OK: 511358aca216d214b5d7ca7a57fe2250
+2026-08-07 14:31:30.454 | INFO     | src.install_models:get_model_zenodo:357 - Extracting Phynteny Models tarball: file=workflow/databases/phynteny/phynteny_transformer_models_2025-06-03.tar.gz, output=/root/github/phantom/workflow/databases/phynteny/models
+2026-08-07 14:31:30.455 | INFO     | src.install_models:untar:202 - Path checks: {'tarball_exists': True, 'tarball_readable': True, 'tarball_size': 232831570, 'output_exists': True, 'output_writable': True}
+2026-08-07 14:31:31.645 | INFO     | src.install_models:untar:218 - Tarball inspection: {'status': 'success', 'file_count': 14, 'top_level_dirs': ['phynteny_transformer_models_2025-06-03'], 'sample_files': ['phynteny_transformer_models_2025-06-03', 'phynteny_transformer_models_2025-06-03/all_calibration_models.pkl', 'phynteny_transformer_models_2025-06-03/calibration_models.pkl', 'phynteny_transformer_models_2025-06-03/category_mapping.pkl', 'phynteny_transformer_models_2025-06-03/fold_10transformer.model']}
+2026-08-07 14:31:31.645 | INFO     | src.install_models:untar:221 - Starting extraction: workflow/databases/phynteny/phynteny_transformer_models_2025-06-03.tar.gz to workflow/databases/phynteny/models
+2026-08-07 14:31:32.806 | INFO     | src.install_models:untar:225 - Found 14 items in tarball
+2026-08-07 14:31:32.806 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03
+2026-08-07 14:31:32.810 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/all_calibration_models.pkl
+2026-08-07 14:31:32.813 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/calibration_models.pkl
+2026-08-07 14:31:32.814 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/category_mapping.pkl
+2026-08-07 14:31:32.814 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/fold_10transformer.model
+2026-08-07 14:31:32.938 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/fold_1transformer.model
+2026-08-07 14:31:33.062 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/fold_2transformer.model
+2026-08-07 14:31:33.186 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/fold_3transformer.model
+2026-08-07 14:31:33.310 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/fold_4transformer.model
+2026-08-07 14:31:33.434 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/fold_5transformer.model
+2026-08-07 14:31:33.557 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/fold_6transformer.model
+2026-08-07 14:31:33.680 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/fold_7transformer.model
+2026-08-07 14:31:33.804 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/fold_8transformer.model
+2026-08-07 14:31:33.926 | DEBUG    | src.install_models:untar:235 - Extracting: phynteny_transformer_models_2025-06-03/fold_9transformer.model
+2026-08-07 14:31:34.051 | INFO     | src.install_models:untar:241 - Extraction completed
+2026-08-07 14:31:34.051 | INFO     | src.install_models:untar:248 - Contents of output directory after extraction: ['phynteny_transformer_models_2025-06-03']
+2026-08-07 14:31:34.051 | INFO     | src.install_models:untar:265 - Found potential model directories: ['phynteny_transformer_models_2025-06-03']
+2026-08-07 14:31:34.051 | INFO     | src.install_models:untar:282 - Found 13 files to move from workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03 to workflow/databases/phynteny/models
+2026-08-07 14:31:34.051 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/fold_10transformer.model to workflow/databases/phynteny/models/fold_10transformer.model
+2026-08-07 14:31:34.051 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/calibration_models.pkl to workflow/databases/phynteny/models/calibration_models.pkl
+2026-08-07 14:31:34.052 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/category_mapping.pkl to workflow/databases/phynteny/models/category_mapping.pkl
+2026-08-07 14:31:34.052 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/fold_1transformer.model to workflow/databases/phynteny/models/fold_1transformer.model
+2026-08-07 14:31:34.052 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/fold_9transformer.model to workflow/databases/phynteny/models/fold_9transformer.model
+2026-08-07 14:31:34.052 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/fold_5transformer.model to workflow/databases/phynteny/models/fold_5transformer.model
+2026-08-07 14:31:34.052 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/fold_7transformer.model to workflow/databases/phynteny/models/fold_7transformer.model
+2026-08-07 14:31:34.052 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/fold_8transformer.model to workflow/databases/phynteny/models/fold_8transformer.model
+2026-08-07 14:31:34.052 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/all_calibration_models.pkl to workflow/databases/phynteny/models/all_calibration_models.pkl
+2026-08-07 14:31:34.052 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/fold_4transformer.model to workflow/databases/phynteny/models/fold_4transformer.model
+2026-08-07 14:31:34.052 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/fold_2transformer.model to workflow/databases/phynteny/models/fold_2transformer.model
+2026-08-07 14:31:34.052 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/fold_6transformer.model to workflow/databases/phynteny/models/fold_6transformer.model
+2026-08-07 14:31:34.052 | DEBUG    | src.install_models:untar:288 - Moving workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03/fold_3transformer.model to workflow/databases/phynteny/models/fold_3transformer.model
+2026-08-07 14:31:34.052 | INFO     | src.install_models:untar:295 - Successfully moved 13 files to workflow/databases/phynteny/models
+2026-08-07 14:31:34.052 | INFO     | src.install_models:untar:299 - Removing temporary directory: workflow/databases/phynteny/models/phynteny_transformer_models_2025-06-03
+2026-08-07 14:31:34.053 | INFO     | src.install_models:get_model_zenodo:363 - Keeping tarball at workflow/databases/phynteny/phynteny_transformer_models_2025-06-03.tar.gz
+2026-08-07 14:31:34.053 | INFO     | src.install_models:get_model_zenodo:367 - Installed 10 model files
+2026-08-07 14:31:34.053 | INFO     | src.install_models:get_model_zenodo:372 - Done.
+2026-08-07 14:31:34.053 | INFO     | src.install_models:instantiate_install:63 - Models successfully downloaded to: /root/github/phantom/workflow/databases/phynteny/models

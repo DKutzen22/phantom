@@ -1,0 +1,24 @@
+2026-08-07 14:27:02.023 | INFO     | phold:install:1413 - You have specified the workflow/databases/phold directory to store the Phold database and ProstT5 model
+2026-08-07 14:27:02.023 | INFO     | phold:install:1425 - Checking that the Rostlab/ProstT5_fp16 ProstT5 model is available in workflow/databases/phold
+2026-08-07 14:27:02.023 | INFO     | pholdlib.prostt5.model:get_T5_model:104 - Using device: cpu
+2026-08-07 14:27:02.023 | INFO     | pholdlib.prostt5.model:get_T5_model:106 - Loading T5 from: workflow/databases/phold/Rostlab/ProstT5_fp16
+2026-08-07 14:27:02.023 | INFO     | pholdlib.prostt5.model:get_T5_model:107 - If workflow/databases/phold/Rostlab/ProstT5_fp16 is not found, it will be downloaded
+2026-08-07 14:27:02.023 | WARNING  | phold.databases.db:check_prostT5_download:605 - Model file workflow/databases/phold/models--Rostlab--ProstT5_fp16/refs/main does not exist.
+2026-08-07 14:27:02.023 | WARNING  | phold.databases.db:check_prostT5_download:605 - Model file workflow/databases/phold/models--Rostlab--ProstT5_fp16/blobs/2c19eb6e3b583f52d34b903b5978d3d30b6b7682 does not exist.
+2026-08-07 14:27:02.023 | WARNING  | phold.databases.db:check_prostT5_download:605 - Model file workflow/databases/phold/models--Rostlab--ProstT5_fp16/blobs/60fe6bb247c90b8545d7b73820cd796ce6dcbd59 does not exist.
+2026-08-07 14:27:02.023 | WARNING  | phold.databases.db:check_prostT5_download:605 - Model file workflow/databases/phold/models--Rostlab--ProstT5_fp16/blobs/6fc7be92c58e238f20a6cdea5a87b123a4ad35e2 does not exist.
+2026-08-07 14:27:02.023 | WARNING  | phold.databases.db:check_prostT5_download:605 - Model file workflow/databases/phold/models--Rostlab--ProstT5_fp16/blobs/74da7b4afcde53faa570114b530c726135bdfcdb813dec3abfb27f9d44db7324 does not exist.
+2026-08-07 14:27:02.023 | WARNING  | phold.databases.db:check_prostT5_download:605 - Model file workflow/databases/phold/models--Rostlab--ProstT5_fp16/blobs/b1a9ffcef73280cc57f090ad6446b4116b574b6c75d83ccc32778282f7f00855 does not exist.
+2026-08-07 14:27:02.023 | WARNING  | phold.databases.db:check_prostT5_download:605 - Model file workflow/databases/phold/models--Rostlab--ProstT5_fp16/blobs/e9322396e6e75ecf8da41a9527e24dfa4eeea505 does not exist.
+2026-08-07 14:27:02.023 | INFO     | pholdlib.prostt5.model:get_T5_model:116 - ProstT5 not found or corrupt. Downloading from Hugging Face
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-08-07 14:27:58.640 | INFO     | pholdlib.prostt5.model:get_T5_model:164 - Rostlab/ProstT5_fp16 loaded
+2026-08-07 14:27:58.817 | INFO     | phold:install:1454 - ProstT5 model downloaded
+2026-08-07 14:27:58.817 | INFO     | phold.databases.db:install_database:204 - Checking Phold database installation in workflow/databases/phold.
+2026-08-07 14:27:58.819 | WARNING  | phold.databases.db:check_db_installation:689 - Phold Database file workflow/databases/phold/acrs_plddt_over_70_metadata.tsv is missing
+2026-08-07 14:27:58.819 | INFO     | phold.databases.db:install_database:209 - Some Phold databases files are missing
+2026-08-07 14:27:58.819 | INFO     | phold.databases.db:install_database:219 - Downloading Phold Search DB 1.36M
+2026-08-07 14:27:58.819 | INFO     | phold.databases.db:install_database:229 - Downloading database from HuggingFace
+2026-08-07 14:29:04.181 | INFO     | phold.databases.db:download:429 - Tarball saved to workflow/databases/phold/phold_search_db_v_1_0_0.tar.gz
+2026-08-07 14:29:06.605 | INFO     | phold.databases.db:install_database:245 - Phold database file download OK: ddbe0d94b1d94a392cfeb4ec113f4362
+2026-08-07 14:29:06.605 | INFO     | phold.databases.db:install_database:274 - Extracting Phold database tarball: file=workflow/databases/phold/phold_search_db_v_1_0_0.tar.gz, output=workflow/databases/phold
