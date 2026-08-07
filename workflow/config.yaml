@@ -5,6 +5,7 @@ threads:
   defense_finder: 2
 
 environments:
+  entrez: "envs/entrez.yaml"
   pharokka: "envs/pharokka.yaml"
   phold: "envs/phold.yaml"
   phynteny: "envs/phynteny.yaml"
@@ -34,3 +35,7 @@ output:
   phold_gbk: "Output/{genome}/phold/phold.gbk"
   phynteny_dir: "Output/{genome}/phynteny"
   defense_finder: "Output/{genome}/defense_finder"
+
+ncbi:
+  email: "daltonkkutzen@gmail.com"
+  api_key: ""
