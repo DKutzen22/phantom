@@ -2,8 +2,21 @@ import sys
 import subprocess
 import argparse
 import shutil
+import time
 
 __version__ = "0.1.0"
+
+def print_logo():
+    logo = r"""
+     ______  _                                 
+    (_____ \| |                 _              
+     _____) ) |__  _____ ____ _| |_ ___  ____  
+    |  ____/|  _ \(____ |  _ (_   _) _ \|    \ 
+    | |     | | | / ___ | | | || || |_| | | | |
+    |_|     |_| |_\_____|_| |_| \__)___/|_|_|_|
+                                           
+    """
+    print(logo)
 
 # A function to add arguments to the parser
 def add_arguments(parser):
@@ -100,6 +113,8 @@ def main():
     )
     add_arguments(parser)
     args, snakemake_flags = parser.parse_known_args()
+    print_logo()
+    time.sleep(2.5)  # Pause for 2.5 seconds to allow the user to read the logo
     run_program(args, snakemake_flags)
 
 

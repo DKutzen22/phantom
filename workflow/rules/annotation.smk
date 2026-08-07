@@ -1,38 +1,45 @@
 GENOMES = glob_wildcards("Input/{genome}.fasta").genome
 
+
 rule install_pharokka:
     output:
-        db = directory("workflow/databases/pharokka")
+        db = directory(f"{config["database"]["pharokka"]}")
     threads:
         config["threads"]["pharokka"]
     log:
-        "logs/pharokka/install_databases.log"
+        f"{config["log"]["error_directory"]}/pharokka/install_databases.log"
     conda:
         ENV["pharokka"]
     shell:
         """
+        echo "Installing Pharokka Database..."
+
         mkdir -p {output.db}
         pharokka install \
         -o {output.db} \
         2> {log}
+        
+        echo "Pharokka Database Installed"
         """
 
 rule pharokka:
     input:
-        genome = "Input/{genome}.fasta",
+        genome = config["input"]["pharokka"],
         db = rules.install_pharokka.output.db
     output:
-        outdir = directory("Output/{genome}/pharokka"),
-        gbk = "Output/{genome}/pharokka/pharokka.gbk"
+        outdir = directory(config["output"]["pharokka_dir"]),
+        gbk = config["output"]["pharokka_gbk"]
     threads:
         config["threads"]["pharokka"]
     log:
-        errout = "logs/pharokka/{genome}.log",
-        stdout = "Output/{genome}/pharokka/pharokka.log"
+        errout = f"{config["log"]["error_directory"]}/pharokka/{{genome}}.log",
+        stdout = f"{config["log"]["standard_directory"]}/pharokka/pharokka.log"
     conda:
         ENV["pharokka"]
     shell:
         """
+        echo "Starting Pharokka for {wildcards.genome}..."
+
         mkdir -p {output.outdir}
         pharokka run \
         -i {input.genome} \
@@ -42,6 +49,8 @@ rule pharokka:
         -t {threads} \
         > {log.stdout} \
         2> {log.errout}
+        
+        echo "Pharokka Complete"
         """
 
 rule pharokka_all:
@@ -50,37 +59,43 @@ rule pharokka_all:
 
 rule install_phold:
     output:
-        db = directory("workflow/databases/phold")
+        db = directory(f"{config["database"]["phold"]}")
     threads:
         config["threads"]["phold"]
     log:
-        "logs/phold/install_databases.log"
+        f"{config["log"]["error_directory"]}/phold/install_databases.log"
     conda:
         ENV["phold"]
     shell:
         """
+        echo "Installing Phold Database..."
+
         mkdir -p {output.db}
         phold install \
         -d {output.db} \
-        2> {log}
+        2> {log} 
+
+        echo "Phold Database Installed"
         """
 
 rule phold:
     input:
-        gbk = "Output/{genome}/pharokka/pharokka.gbk",
+        gbk = config["input"]["phold"],
         db = rules.install_phold.output.db
     output:
-        outdir = directory("Output/{genome}/phold"),
-        gbk = "Output/{genome}/phold/phold.gbk"
+        outdir = config["output"]["phold_dir"],
+        gbk = config["output"]["phold_gbk"]
     threads:
         config["threads"]["phold"]
     log:
-        errout = "logs/phold/{genome}.log",
-        stdout = "Output/{genome}/phold/phold.log"
+        errout = f"{config["log"]["error_directory"]}/phold/{{genome}}.log",
+        stdout = f"{config["log"]["standard_directory"]}/phold/phold.log"
     conda:
         ENV["phold"]
     shell:
         """
+        echo "Starting Phold for {wildcards.genome}..."
+
         mkdir -p {output.outdir}
         phold run \
         -i {input.gbk} \
@@ -91,6 +106,8 @@ rule phold:
         --cpu \
         1> {log.stdout} \
         2> {log.errout}
+        
+        echo "Phold Complete"
         """
 
 rule phold_all:
@@ -99,36 +116,42 @@ rule phold_all:
 
 rule install_phynteny:
     output:
-        db = directory("workflow/databases/phynteny")
+        db = directory(f"{config["database"]["phynteny"]}")
     threads:
         config["threads"]["phynteny"]
     log:
-        "logs/phynteny/install_databases.log"
+        f"{config["log"]["error_directory"]}/phynteny/install_databases.log"
     conda:
         ENV["phynteny"]
     shell:
         """
+        echo "Installing Phynteny Database..."
+
         mkdir -p {output.db}
         install_models \
         -o {output.db} \
         2> {log}
+        
+        echo "Phynteny Database Installed"
         """
 
 rule phynteny:
     input:
-        gbk = "Output/{genome}/phold/phold.gbk",
+        gbk = config["input"]["phynteny"],
         db = rules.install_phynteny.output.db
     output:
-        outdir = directory("Output/{genome}/phynteny")
+        outdir = directory(config["output"]["phynteny_dir"])
     threads:
         config["threads"]["phynteny"]
     log:
-        errout = "logs/phynteny/{genome}.log",
-        stdout = "Output/{genome}/phynteny/phynteny.log"
+        errout = f"{config["log"]["error_directory"]}/phynteny/{{genome}}.log",
+        stdout = f"{config["log"]["standard_directory"]}/phynteny/phynteny.log"
     conda:
         ENV["phynteny"]
     shell:
         """
+        echo "Starting Phynteny for {wildcards.genome}..."
+
         mkdir -p {output.outdir}
         phynteny_transformer \
         {input.gbk} \
@@ -137,6 +160,8 @@ rule phynteny:
         -f \
         1> {log.stdout} \
         2> {log.errout}
+        
+        echo "Phynteny Complete"
         """
 
 rule phynteny_all:
