@@ -33,6 +33,7 @@ Input/*.fasta
 Output/*
 logs/*
 .prt
+workflow/logs/*
 
 # VS Code
 .vscode/
@@ -40,3 +41,4 @@ tempCodeRunnerFile.py
 
 # cache
 cache
+

@@ -1,91 +1,91 @@
-2026-08-07 15:04:25.693 | INFO     | pharokka.input_commands:instantiate_dirs:213 - Removing output directory Output/OL539452/pharokka as -f or --force was specified.
-2026-08-07 15:04:25.695 | INFO     | pharokka.run:main:123 - Starting Pharokka v1.10.1
-2026-08-07 15:04:25.695 | INFO     | pharokka.run:main:124 - Command executed: Namespace(infile='Input/OL539452.fasta', outdir='Output/OL539452/pharokka', database='workflow/databases/pharokka', threads=2, force=True, prefix='Default', locustag='Default', gene_predictor='default', meta=False, split=False, coding_table='11', evalue='1E-05', fast=False, mmseqs2_only=False, meta_hmm=False, dnaapler=False, custom_hmm='', genbank=False, terminase=False, terminase_strand='nothing', terminase_start='nothing', skip_extra_annotations=False, skip_mash=False, minced_args='', mash_distance=0.2, trna_scan_model='general', keep_raw_prodigal=False, reverse_mmseqs2=False, sensitivity=8.5, citation=False)
-2026-08-07 15:04:25.696 | INFO     | pharokka.run:main:125 - Repository homepage is https://github.com/gbouras13/pharokka
-2026-08-07 15:04:25.696 | INFO     | pharokka.run:main:126 - Written by George Bouras: george.bouras@adelaide.edu.au
-2026-08-07 15:04:25.696 | INFO     | pharokka.run:main:128 - Checking database installation in workflow/databases/pharokka.
-2026-08-07 15:04:25.696 | INFO     | pharokka.run:main:131 - All databases have been successfully checked.
-2026-08-07 15:04:25.696 | INFO     | pharokka.run:main:147 - Checking dependencies.
-2026-08-07 15:04:25.747 | INFO     | pharokka.input_commands:check_dependencies:441 - Phanotate version found is v1.6.7
-2026-08-07 15:04:25.747 | INFO     | pharokka.input_commands:check_dependencies:450 - Phanotate version is ok.
-2026-08-07 15:04:25.749 | INFO     | pharokka.input_commands:check_dependencies:506 - MMseqs2 version found is v18.8cc5c
-2026-08-07 15:04:25.749 | INFO     | pharokka.input_commands:check_dependencies:509 - MMseqs2 version is ok.
-2026-08-07 15:04:25.800 | INFO     | pharokka.input_commands:check_dependencies:532 - tRNAscan-SE version found is v2.0.13
-2026-08-07 15:04:25.800 | INFO     | pharokka.input_commands:check_dependencies:543 - tRNAscan-SE version is ok.
-2026-08-07 15:04:25.829 | INFO     | pharokka.input_commands:check_dependencies:566 - MinCED version found is v0.4.2
-2026-08-07 15:04:25.829 | INFO     | pharokka.input_commands:check_dependencies:577 - MinCED version is ok.
-2026-08-07 15:04:25.830 | INFO     | pharokka.input_commands:check_dependencies:601 - ARAGORN version found is v1.2.41
-2026-08-07 15:04:25.830 | INFO     | pharokka.input_commands:check_dependencies:612 - ARAGORN version is ok.
-2026-08-07 15:04:25.834 | INFO     | pharokka.input_commands:check_dependencies:629 - mash version found is v2.3
-2026-08-07 15:04:25.834 | INFO     | pharokka.input_commands:check_dependencies:636 - mash version is ok.
-2026-08-07 15:04:26.201 | INFO     | pharokka.input_commands:check_dependencies:654 - Dnaapler version found is v1.4.0
-2026-08-07 15:04:26.201 | INFO     | pharokka.input_commands:check_dependencies:663 - Dnaapler version is ok.
-2026-08-07 15:04:26.201 | INFO     | pharokka.input_commands:check_dependencies:674 - Pyrodigal version is v3.7.1
-2026-08-07 15:04:26.201 | INFO     | pharokka.input_commands:check_dependencies:675 - Pyrodigal version is ok.
-2026-08-07 15:04:26.201 | INFO     | pharokka.input_commands:check_dependencies:686 - Pyrodigal_gv version is v0.3.2
-2026-08-07 15:04:26.202 | INFO     | pharokka.input_commands:check_dependencies:687 - Pyrodigal_gv version is ok.
-2026-08-07 15:04:26.202 | INFO     | pharokka.input_commands:check_dependencies:698 - Pyrodigal_rv version is v0.1.0
-2026-08-07 15:04:26.202 | INFO     | pharokka.input_commands:check_dependencies:699 - Pyrodigal_rv version is ok.
-2026-08-07 15:04:26.202 | INFO     | pharokka.input_commands:validate_fasta:266 - Checking input Input/OL539452.fasta.
-2026-08-07 15:04:26.202 | INFO     | pharokka.input_commands:validate_fasta:292 - Input Input/OL539452.fasta is in FASTA format.
-2026-08-07 15:04:26.202 | INFO     | pharokka.input_commands:validate_fasta:293 - All headers in Input/OL539452.fasta are unique.
-2026-08-07 15:04:26.202 | INFO     | pharokka.input_commands:validate_gene_predictor:319 - Phanotate will be used for gene prediction.
-2026-08-07 15:04:26.202 | INFO     | pharokka.run:main:309 - Running Phanotate.
-2026-08-07 15:04:26.202 | INFO     | pharokka.external_tools:run:47 - Started running phanotate.py -f fasta -o Output/OL539452/pharokka/phanotate_out_tmp.fasta Input/OL539452.fasta ...
-2026-08-07 15:04:30.691 | INFO     | pharokka.external_tools:run:49 - Done running phanotate.py -f fasta -o Output/OL539452/pharokka/phanotate_out_tmp.fasta Input/OL539452.fasta
-2026-08-07 15:04:30.692 | INFO     | pharokka.external_tools:run:47 - Started running phanotate.py -f tabular -o Output/OL539452/pharokka/phanotate_out.txt Input/OL539452.fasta ...
-2026-08-07 15:04:35.233 | INFO     | pharokka.external_tools:run:49 - Done running phanotate.py -f tabular -o Output/OL539452/pharokka/phanotate_out.txt Input/OL539452.fasta
-2026-08-07 15:04:35.241 | INFO     | pharokka.run:main:344 - Starting tRNA-scanSE.
-2026-08-07 15:04:35.241 | INFO     | pharokka.external_tools:run:47 - Started running tRNAscan-SE --thread 2 -G -f Output/OL539452/pharokka/trnascan_out.sec -Q -j Output/OL539452/pharokka/trnascan_out.gff Input/OL539452.fasta ...
-2026-08-07 15:04:35.337 | INFO     | pharokka.external_tools:run:49 - Done running tRNAscan-SE --thread 2 -G -f Output/OL539452/pharokka/trnascan_out.sec -Q -j Output/OL539452/pharokka/trnascan_out.gff Input/OL539452.fasta
-2026-08-07 15:04:35.337 | INFO     | pharokka.processes:run_minced:832 - Running MinCED.
-2026-08-07 15:04:35.337 | INFO     | pharokka.external_tools:run:47 - Started running minced Input/OL539452.fasta Output/OL539452/pharokka/pharokka_minced_spacers.txt Output/OL539452/pharokka/pharokka_minced.gff ...
-2026-08-07 15:04:35.384 | INFO     | pharokka.external_tools:run:49 - Done running minced Input/OL539452.fasta Output/OL539452/pharokka/pharokka_minced_spacers.txt Output/OL539452/pharokka/pharokka_minced.gff
-2026-08-07 15:04:35.385 | INFO     | pharokka.processes:run_aragorn:864 - Running Aragorn.
-2026-08-07 15:04:35.385 | INFO     | pharokka.external_tools:run:47 - Started running aragorn -l -gcbact -w -m -o Output/OL539452/pharokka/pharokka_aragorn.txt Input/OL539452.fasta ...
-2026-08-07 15:04:35.394 | INFO     | pharokka.external_tools:run:49 - Done running aragorn -l -gcbact -w -m -o Output/OL539452/pharokka/pharokka_aragorn.txt Input/OL539452.fasta
-2026-08-07 15:04:35.394 | INFO     | pharokka.run:main:354 - Starting MMseqs2.
-2026-08-07 15:04:35.394 | INFO     | pharokka.processes:run_mmseqs:652 - Running MMseqs2 on PHROG Database.
-2026-08-07 15:04:35.394 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/target_dir/target_seqs ...
-2026-08-07 15:04:35.402 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/target_dir/target_seqs
-2026-08-07 15:04:35.403 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs search -e 1E-05 workflow/databases/pharokka/phrogs_profile_db Output/OL539452/pharokka/target_dir/target_seqs Output/OL539452/pharokka/mmseqs/results_mmseqs Output/OL539452/pharokka/tmp_dir/ -s 8.5 --threads 2 ...
-2026-08-07 15:07:03.830 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs search -e 1E-05 workflow/databases/pharokka/phrogs_profile_db Output/OL539452/pharokka/target_dir/target_seqs Output/OL539452/pharokka/mmseqs/results_mmseqs Output/OL539452/pharokka/tmp_dir/ -s 8.5 --threads 2
-2026-08-07 15:07:03.830 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createtsv workflow/databases/pharokka/phrogs_profile_db Output/OL539452/pharokka/target_dir/target_seqs Output/OL539452/pharokka/mmseqs/results_mmseqs Output/OL539452/pharokka/mmseqs_results.tsv --full-header --threads 2 ...
-2026-08-07 15:07:03.843 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createtsv workflow/databases/pharokka/phrogs_profile_db Output/OL539452/pharokka/target_dir/target_seqs Output/OL539452/pharokka/mmseqs/results_mmseqs Output/OL539452/pharokka/mmseqs_results.tsv --full-header --threads 2
-2026-08-07 15:07:03.844 | INFO     | pharokka.processes:run_mmseqs:652 - Running MMseqs2 on CARD Database.
-2026-08-07 15:07:03.844 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/CARD_target_dir/target_seqs ...
-2026-08-07 15:07:03.851 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/CARD_target_dir/target_seqs
-2026-08-07 15:07:03.852 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs search --min-seq-id 0.8 -c 0.4 workflow/databases/pharokka/CARD Output/OL539452/pharokka/CARD_target_dir/target_seqs Output/OL539452/pharokka/CARD/results_mmseqs Output/OL539452/pharokka/CARD_dir/ -s 8.5 --threads 2 ...
-2026-08-07 15:07:38.255 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs search --min-seq-id 0.8 -c 0.4 workflow/databases/pharokka/CARD Output/OL539452/pharokka/CARD_target_dir/target_seqs Output/OL539452/pharokka/CARD/results_mmseqs Output/OL539452/pharokka/CARD_dir/ -s 8.5 --threads 2
-2026-08-07 15:07:38.256 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createtsv workflow/databases/pharokka/CARD Output/OL539452/pharokka/CARD_target_dir/target_seqs Output/OL539452/pharokka/CARD/results_mmseqs Output/OL539452/pharokka/CARD_results.tsv --full-header --threads 2 ...
-2026-08-07 15:07:38.260 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createtsv workflow/databases/pharokka/CARD Output/OL539452/pharokka/CARD_target_dir/target_seqs Output/OL539452/pharokka/CARD/results_mmseqs Output/OL539452/pharokka/CARD_results.tsv --full-header --threads 2
-2026-08-07 15:07:38.260 | INFO     | pharokka.processes:run_mmseqs:652 - Running MMseqs2 on VFDB Database.
-2026-08-07 15:07:38.260 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/VFDB_target_dir/target_seqs ...
-2026-08-07 15:07:38.268 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/VFDB_target_dir/target_seqs
-2026-08-07 15:07:38.269 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs search --min-seq-id 0.8 -c 0.4 workflow/databases/pharokka/vfdb Output/OL539452/pharokka/VFDB_target_dir/target_seqs Output/OL539452/pharokka/VFDB/results_mmseqs Output/OL539452/pharokka/VFDB_dir/ -s 8.5 --threads 2 ...
-2026-08-07 15:08:36.812 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs search --min-seq-id 0.8 -c 0.4 workflow/databases/pharokka/vfdb Output/OL539452/pharokka/VFDB_target_dir/target_seqs Output/OL539452/pharokka/VFDB/results_mmseqs Output/OL539452/pharokka/VFDB_dir/ -s 8.5 --threads 2
-2026-08-07 15:08:36.813 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createtsv workflow/databases/pharokka/vfdb Output/OL539452/pharokka/VFDB_target_dir/target_seqs Output/OL539452/pharokka/VFDB/results_mmseqs Output/OL539452/pharokka/vfdb_results.tsv --full-header --threads 2 ...
-2026-08-07 15:08:36.817 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createtsv workflow/databases/pharokka/vfdb Output/OL539452/pharokka/VFDB_target_dir/target_seqs Output/OL539452/pharokka/VFDB/results_mmseqs Output/OL539452/pharokka/vfdb_results.tsv --full-header --threads 2
-2026-08-07 15:08:36.818 | INFO     | pharokka.run:main:391 - Running PyHMMER on PHROGs.
-2026-08-07 15:08:46.444 | INFO     | pharokka.run:main:407 - Post Processing Output.
-2026-08-07 15:08:46.446 | INFO     | pharokka.post_processing:create_mmseqs_tophits:2282 - Processing MMseqs2 outputs.
-2026-08-07 15:08:46.446 | INFO     | pharokka.post_processing:create_mmseqs_tophits:2283 - Processing PHROGs output.
-2026-08-07 15:08:46.455 | INFO     | pharokka.post_processing:process_vfdb_results:2595 - Processing VFDB output.
-2026-08-07 15:08:46.457 | INFO     | pharokka.post_processing:process_vfdb_results:2792 - 0 VFDB virulence factors identified.
-2026-08-07 15:08:46.457 | INFO     | pharokka.post_processing:process_card_results:2815 - Processing CARD output.
-2026-08-07 15:08:46.458 | INFO     | pharokka.post_processing:process_card_results:3003 - 0 CARD AMR genes identified.
-2026-08-07 15:08:46.470 | INFO     | pharokka.run:main:480 - Converting gff to genbank.
-2026-08-07 15:08:46.475 | INFO     | pharokka.post_processing:extract_terl:2086 - Terminase large subunit found.
-2026-08-07 15:08:46.475 | INFO     | pharokka.run:main:498 - Finding the closest match for each contig in INPHARED using mash.
-2026-08-07 15:08:46.475 | INFO     | pharokka.external_tools:run:47 - Started running mash sketch Input/OL539452.fasta -o Output/OL539452/pharokka/input_mash_sketch.msh -i ...
-2026-08-07 15:08:46.480 | INFO     | pharokka.external_tools:run:49 - Done running mash sketch Input/OL539452.fasta -o Output/OL539452/pharokka/input_mash_sketch.msh -i
-2026-08-07 15:08:46.480 | INFO     | pharokka.external_tools:run_to_stdout:54 - Started running mash dist Output/OL539452/pharokka/input_mash_sketch.msh workflow/databases/pharokka/9Aug2025_genomes.fa.msh -d 0.2 -i ...
-2026-08-07 15:08:47.050 | INFO     | pharokka.external_tools:run_to_stdout:56 - Done running mash dist Output/OL539452/pharokka/input_mash_sketch.msh workflow/databases/pharokka/9Aug2025_genomes.fa.msh -d 0.2 -i
-2026-08-07 15:08:47.078 | INFO     | pharokka.run:main:520 - Pharokka has finished.
-2026-08-07 15:08:47.078 | INFO     | pharokka.run:main:521 - Elapsed time: 261.38 seconds
-2026-08-07 15:08:47.078 | INFO     | pharokka.run:main:523 - If you use Pharokka in your research, please cite:
-2026-08-07 15:08:47.078 | INFO     | pharokka.run:main:524 - George Bouras, Roshan Nepal, Ghais Houtak, Alkis James Psaltis, Peter-John Wormald, Sarah Vreugde.
-2026-08-07 15:08:47.078 | INFO     | pharokka.run:main:527 - Pharokka: a fast scalable bacteriophage annotation tool.
-2026-08-07 15:08:47.078 | INFO     | pharokka.run:main:528 - Bioinformatics, Volume 39, Issue 1, January 2023, btac776.
-2026-08-07 15:08:47.078 | INFO     | pharokka.run:main:529 - https://doi.org/10.1093/bioinformatics/btac776.
-2026-08-07 15:08:47.078 | INFO     | pharokka.run:main:530 - You should also cite the full list of tools Pharokka uses, which can be found at https://github.com/gbouras13/pharokka#citation.
+2026-08-07 18:18:44.308 | INFO     | pharokka.input_commands:instantiate_dirs:213 - Removing output directory Output/OL539452/pharokka as -f or --force was specified.
+2026-08-07 18:18:44.311 | INFO     | pharokka.run:main:123 - Starting Pharokka v1.10.1
+2026-08-07 18:18:44.311 | INFO     | pharokka.run:main:124 - Command executed: Namespace(infile='Input/OL539452.fasta', outdir='Output/OL539452/pharokka', database='workflow/databases/pharokka', threads=2, force=True, prefix='Default', locustag='Default', gene_predictor='default', meta=False, split=False, coding_table='11', evalue='1E-05', fast=False, mmseqs2_only=False, meta_hmm=False, dnaapler=False, custom_hmm='', genbank=False, terminase=False, terminase_strand='nothing', terminase_start='nothing', skip_extra_annotations=False, skip_mash=False, minced_args='', mash_distance=0.2, trna_scan_model='general', keep_raw_prodigal=False, reverse_mmseqs2=False, sensitivity=8.5, citation=False)
+2026-08-07 18:18:44.311 | INFO     | pharokka.run:main:125 - Repository homepage is https://github.com/gbouras13/pharokka
+2026-08-07 18:18:44.311 | INFO     | pharokka.run:main:126 - Written by George Bouras: george.bouras@adelaide.edu.au
+2026-08-07 18:18:44.311 | INFO     | pharokka.run:main:128 - Checking database installation in workflow/databases/pharokka.
+2026-08-07 18:18:44.311 | INFO     | pharokka.run:main:131 - All databases have been successfully checked.
+2026-08-07 18:18:44.311 | INFO     | pharokka.run:main:147 - Checking dependencies.
+2026-08-07 18:18:44.364 | INFO     | pharokka.input_commands:check_dependencies:441 - Phanotate version found is v1.6.7
+2026-08-07 18:18:44.364 | INFO     | pharokka.input_commands:check_dependencies:450 - Phanotate version is ok.
+2026-08-07 18:18:44.366 | INFO     | pharokka.input_commands:check_dependencies:506 - MMseqs2 version found is v18.8cc5c
+2026-08-07 18:18:44.366 | INFO     | pharokka.input_commands:check_dependencies:509 - MMseqs2 version is ok.
+2026-08-07 18:18:44.416 | INFO     | pharokka.input_commands:check_dependencies:532 - tRNAscan-SE version found is v2.0.13
+2026-08-07 18:18:44.416 | INFO     | pharokka.input_commands:check_dependencies:543 - tRNAscan-SE version is ok.
+2026-08-07 18:18:44.446 | INFO     | pharokka.input_commands:check_dependencies:566 - MinCED version found is v0.4.2
+2026-08-07 18:18:44.446 | INFO     | pharokka.input_commands:check_dependencies:577 - MinCED version is ok.
+2026-08-07 18:18:44.446 | INFO     | pharokka.input_commands:check_dependencies:601 - ARAGORN version found is v1.2.41
+2026-08-07 18:18:44.446 | INFO     | pharokka.input_commands:check_dependencies:612 - ARAGORN version is ok.
+2026-08-07 18:18:44.450 | INFO     | pharokka.input_commands:check_dependencies:629 - mash version found is v2.3
+2026-08-07 18:18:44.450 | INFO     | pharokka.input_commands:check_dependencies:636 - mash version is ok.
+2026-08-07 18:18:44.817 | INFO     | pharokka.input_commands:check_dependencies:654 - Dnaapler version found is v1.4.0
+2026-08-07 18:18:44.818 | INFO     | pharokka.input_commands:check_dependencies:663 - Dnaapler version is ok.
+2026-08-07 18:18:44.818 | INFO     | pharokka.input_commands:check_dependencies:674 - Pyrodigal version is v3.7.1
+2026-08-07 18:18:44.818 | INFO     | pharokka.input_commands:check_dependencies:675 - Pyrodigal version is ok.
+2026-08-07 18:18:44.818 | INFO     | pharokka.input_commands:check_dependencies:686 - Pyrodigal_gv version is v0.3.2
+2026-08-07 18:18:44.818 | INFO     | pharokka.input_commands:check_dependencies:687 - Pyrodigal_gv version is ok.
+2026-08-07 18:18:44.818 | INFO     | pharokka.input_commands:check_dependencies:698 - Pyrodigal_rv version is v0.1.0
+2026-08-07 18:18:44.818 | INFO     | pharokka.input_commands:check_dependencies:699 - Pyrodigal_rv version is ok.
+2026-08-07 18:18:44.818 | INFO     | pharokka.input_commands:validate_fasta:266 - Checking input Input/OL539452.fasta.
+2026-08-07 18:18:44.818 | INFO     | pharokka.input_commands:validate_fasta:292 - Input Input/OL539452.fasta is in FASTA format.
+2026-08-07 18:18:44.818 | INFO     | pharokka.input_commands:validate_fasta:293 - All headers in Input/OL539452.fasta are unique.
+2026-08-07 18:18:44.818 | INFO     | pharokka.input_commands:validate_gene_predictor:319 - Phanotate will be used for gene prediction.
+2026-08-07 18:18:44.818 | INFO     | pharokka.run:main:309 - Running Phanotate.
+2026-08-07 18:18:44.818 | INFO     | pharokka.external_tools:run:47 - Started running phanotate.py -f fasta -o Output/OL539452/pharokka/phanotate_out_tmp.fasta Input/OL539452.fasta ...
+2026-08-07 18:18:49.366 | INFO     | pharokka.external_tools:run:49 - Done running phanotate.py -f fasta -o Output/OL539452/pharokka/phanotate_out_tmp.fasta Input/OL539452.fasta
+2026-08-07 18:18:49.366 | INFO     | pharokka.external_tools:run:47 - Started running phanotate.py -f tabular -o Output/OL539452/pharokka/phanotate_out.txt Input/OL539452.fasta ...
+2026-08-07 18:18:53.919 | INFO     | pharokka.external_tools:run:49 - Done running phanotate.py -f tabular -o Output/OL539452/pharokka/phanotate_out.txt Input/OL539452.fasta
+2026-08-07 18:18:53.929 | INFO     | pharokka.run:main:344 - Starting tRNA-scanSE.
+2026-08-07 18:18:53.929 | INFO     | pharokka.external_tools:run:47 - Started running tRNAscan-SE --thread 2 -G -f Output/OL539452/pharokka/trnascan_out.sec -Q -j Output/OL539452/pharokka/trnascan_out.gff Input/OL539452.fasta ...
+2026-08-07 18:18:54.026 | INFO     | pharokka.external_tools:run:49 - Done running tRNAscan-SE --thread 2 -G -f Output/OL539452/pharokka/trnascan_out.sec -Q -j Output/OL539452/pharokka/trnascan_out.gff Input/OL539452.fasta
+2026-08-07 18:18:54.026 | INFO     | pharokka.processes:run_minced:832 - Running MinCED.
+2026-08-07 18:18:54.027 | INFO     | pharokka.external_tools:run:47 - Started running minced Input/OL539452.fasta Output/OL539452/pharokka/pharokka_minced_spacers.txt Output/OL539452/pharokka/pharokka_minced.gff ...
+2026-08-07 18:18:54.071 | INFO     | pharokka.external_tools:run:49 - Done running minced Input/OL539452.fasta Output/OL539452/pharokka/pharokka_minced_spacers.txt Output/OL539452/pharokka/pharokka_minced.gff
+2026-08-07 18:18:54.071 | INFO     | pharokka.processes:run_aragorn:864 - Running Aragorn.
+2026-08-07 18:18:54.071 | INFO     | pharokka.external_tools:run:47 - Started running aragorn -l -gcbact -w -m -o Output/OL539452/pharokka/pharokka_aragorn.txt Input/OL539452.fasta ...
+2026-08-07 18:18:54.080 | INFO     | pharokka.external_tools:run:49 - Done running aragorn -l -gcbact -w -m -o Output/OL539452/pharokka/pharokka_aragorn.txt Input/OL539452.fasta
+2026-08-07 18:18:54.080 | INFO     | pharokka.run:main:354 - Starting MMseqs2.
+2026-08-07 18:18:54.080 | INFO     | pharokka.processes:run_mmseqs:652 - Running MMseqs2 on PHROG Database.
+2026-08-07 18:18:54.080 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/target_dir/target_seqs ...
+2026-08-07 18:18:54.088 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/target_dir/target_seqs
+2026-08-07 18:18:54.088 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs search -e 1E-05 workflow/databases/pharokka/phrogs_profile_db Output/OL539452/pharokka/target_dir/target_seqs Output/OL539452/pharokka/mmseqs/results_mmseqs Output/OL539452/pharokka/tmp_dir/ -s 8.5 --threads 2 ...
+2026-08-07 18:21:22.299 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs search -e 1E-05 workflow/databases/pharokka/phrogs_profile_db Output/OL539452/pharokka/target_dir/target_seqs Output/OL539452/pharokka/mmseqs/results_mmseqs Output/OL539452/pharokka/tmp_dir/ -s 8.5 --threads 2
+2026-08-07 18:21:22.299 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createtsv workflow/databases/pharokka/phrogs_profile_db Output/OL539452/pharokka/target_dir/target_seqs Output/OL539452/pharokka/mmseqs/results_mmseqs Output/OL539452/pharokka/mmseqs_results.tsv --full-header --threads 2 ...
+2026-08-07 18:21:22.312 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createtsv workflow/databases/pharokka/phrogs_profile_db Output/OL539452/pharokka/target_dir/target_seqs Output/OL539452/pharokka/mmseqs/results_mmseqs Output/OL539452/pharokka/mmseqs_results.tsv --full-header --threads 2
+2026-08-07 18:21:22.313 | INFO     | pharokka.processes:run_mmseqs:652 - Running MMseqs2 on CARD Database.
+2026-08-07 18:21:22.313 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/CARD_target_dir/target_seqs ...
+2026-08-07 18:21:22.321 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/CARD_target_dir/target_seqs
+2026-08-07 18:21:22.321 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs search --min-seq-id 0.8 -c 0.4 workflow/databases/pharokka/CARD Output/OL539452/pharokka/CARD_target_dir/target_seqs Output/OL539452/pharokka/CARD/results_mmseqs Output/OL539452/pharokka/CARD_dir/ -s 8.5 --threads 2 ...
+2026-08-07 18:21:57.130 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs search --min-seq-id 0.8 -c 0.4 workflow/databases/pharokka/CARD Output/OL539452/pharokka/CARD_target_dir/target_seqs Output/OL539452/pharokka/CARD/results_mmseqs Output/OL539452/pharokka/CARD_dir/ -s 8.5 --threads 2
+2026-08-07 18:21:57.130 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createtsv workflow/databases/pharokka/CARD Output/OL539452/pharokka/CARD_target_dir/target_seqs Output/OL539452/pharokka/CARD/results_mmseqs Output/OL539452/pharokka/CARD_results.tsv --full-header --threads 2 ...
+2026-08-07 18:21:57.135 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createtsv workflow/databases/pharokka/CARD Output/OL539452/pharokka/CARD_target_dir/target_seqs Output/OL539452/pharokka/CARD/results_mmseqs Output/OL539452/pharokka/CARD_results.tsv --full-header --threads 2
+2026-08-07 18:21:57.135 | INFO     | pharokka.processes:run_mmseqs:652 - Running MMseqs2 on VFDB Database.
+2026-08-07 18:21:57.135 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/VFDB_target_dir/target_seqs ...
+2026-08-07 18:21:57.144 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createdb Output/OL539452/pharokka/phanotate_aas_tmp.fasta Output/OL539452/pharokka/VFDB_target_dir/target_seqs
+2026-08-07 18:21:57.144 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs search --min-seq-id 0.8 -c 0.4 workflow/databases/pharokka/vfdb Output/OL539452/pharokka/VFDB_target_dir/target_seqs Output/OL539452/pharokka/VFDB/results_mmseqs Output/OL539452/pharokka/VFDB_dir/ -s 8.5 --threads 2 ...
+2026-08-07 18:22:56.016 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs search --min-seq-id 0.8 -c 0.4 workflow/databases/pharokka/vfdb Output/OL539452/pharokka/VFDB_target_dir/target_seqs Output/OL539452/pharokka/VFDB/results_mmseqs Output/OL539452/pharokka/VFDB_dir/ -s 8.5 --threads 2
+2026-08-07 18:22:56.017 | INFO     | pharokka.external_tools:run:47 - Started running mmseqs createtsv workflow/databases/pharokka/vfdb Output/OL539452/pharokka/VFDB_target_dir/target_seqs Output/OL539452/pharokka/VFDB/results_mmseqs Output/OL539452/pharokka/vfdb_results.tsv --full-header --threads 2 ...
+2026-08-07 18:22:56.022 | INFO     | pharokka.external_tools:run:49 - Done running mmseqs createtsv workflow/databases/pharokka/vfdb Output/OL539452/pharokka/VFDB_target_dir/target_seqs Output/OL539452/pharokka/VFDB/results_mmseqs Output/OL539452/pharokka/vfdb_results.tsv --full-header --threads 2
+2026-08-07 18:22:56.022 | INFO     | pharokka.run:main:391 - Running PyHMMER on PHROGs.
+2026-08-07 18:23:05.732 | INFO     | pharokka.run:main:407 - Post Processing Output.
+2026-08-07 18:23:05.734 | INFO     | pharokka.post_processing:create_mmseqs_tophits:2282 - Processing MMseqs2 outputs.
+2026-08-07 18:23:05.734 | INFO     | pharokka.post_processing:create_mmseqs_tophits:2283 - Processing PHROGs output.
+2026-08-07 18:23:05.742 | INFO     | pharokka.post_processing:process_vfdb_results:2595 - Processing VFDB output.
+2026-08-07 18:23:05.743 | INFO     | pharokka.post_processing:process_vfdb_results:2792 - 0 VFDB virulence factors identified.
+2026-08-07 18:23:05.743 | INFO     | pharokka.post_processing:process_card_results:2815 - Processing CARD output.
+2026-08-07 18:23:05.744 | INFO     | pharokka.post_processing:process_card_results:3003 - 0 CARD AMR genes identified.
+2026-08-07 18:23:05.756 | INFO     | pharokka.run:main:480 - Converting gff to genbank.
+2026-08-07 18:23:05.761 | INFO     | pharokka.post_processing:extract_terl:2086 - Terminase large subunit found.
+2026-08-07 18:23:05.762 | INFO     | pharokka.run:main:498 - Finding the closest match for each contig in INPHARED using mash.
+2026-08-07 18:23:05.762 | INFO     | pharokka.external_tools:run:47 - Started running mash sketch Input/OL539452.fasta -o Output/OL539452/pharokka/input_mash_sketch.msh -i ...
+2026-08-07 18:23:05.767 | INFO     | pharokka.external_tools:run:49 - Done running mash sketch Input/OL539452.fasta -o Output/OL539452/pharokka/input_mash_sketch.msh -i
+2026-08-07 18:23:05.767 | INFO     | pharokka.external_tools:run_to_stdout:54 - Started running mash dist Output/OL539452/pharokka/input_mash_sketch.msh workflow/databases/pharokka/9Aug2025_genomes.fa.msh -d 0.2 -i ...
+2026-08-07 18:23:06.341 | INFO     | pharokka.external_tools:run_to_stdout:56 - Done running mash dist Output/OL539452/pharokka/input_mash_sketch.msh workflow/databases/pharokka/9Aug2025_genomes.fa.msh -d 0.2 -i
+2026-08-07 18:23:06.368 | INFO     | pharokka.run:main:520 - Pharokka has finished.
+2026-08-07 18:23:06.368 | INFO     | pharokka.run:main:521 - Elapsed time: 262.06 seconds
+2026-08-07 18:23:06.369 | INFO     | pharokka.run:main:523 - If you use Pharokka in your research, please cite:
+2026-08-07 18:23:06.369 | INFO     | pharokka.run:main:524 - George Bouras, Roshan Nepal, Ghais Houtak, Alkis James Psaltis, Peter-John Wormald, Sarah Vreugde.
+2026-08-07 18:23:06.369 | INFO     | pharokka.run:main:527 - Pharokka: a fast scalable bacteriophage annotation tool.
+2026-08-07 18:23:06.369 | INFO     | pharokka.run:main:528 - Bioinformatics, Volume 39, Issue 1, January 2023, btac776.
+2026-08-07 18:23:06.369 | INFO     | pharokka.run:main:529 - https://doi.org/10.1093/bioinformatics/btac776.
+2026-08-07 18:23:06.369 | INFO     | pharokka.run:main:530 - You should also cite the full list of tools Pharokka uses, which can be found at https://github.com/gbouras13/pharokka#citation.

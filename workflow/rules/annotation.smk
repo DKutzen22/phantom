@@ -12,14 +12,14 @@ rule install_pharokka:
         ENV["pharokka"]
     shell:
         """
-        echo "Installing Pharokka Database..."
+        echo -e "\e[1;36m[Phantom] Installing Pharokka Database...\e[0m"
 
         mkdir -p {output.db}
         pharokka install \
         -o {output.db} \
         2> {log}
         
-        echo "Pharokka Database Installed"
+        echo -e "\e[1;36m[Phantom] Pharokka Database Installed\e[0m"
         """
 
 rule pharokka:
@@ -38,7 +38,7 @@ rule pharokka:
         ENV["pharokka"]
     shell:
         """
-        echo "Starting Pharokka for {wildcards.genome}..."
+        echo -e "\e[1;36m[Phantom]Starting Pharokka for {wildcards.genome}...\e[0m"
 
         mkdir -p {output.outdir}
         pharokka run \
@@ -50,7 +50,7 @@ rule pharokka:
         > {log.stdout} \
         2> {log.errout}
         
-        echo "Pharokka Complete"
+        echo -e "\e[1;36m[Phantom] Pharokka Complete\e[0m"
         """
 
 rule pharokka_all:
@@ -68,14 +68,14 @@ rule install_phold:
         ENV["phold"]
     shell:
         """
-        echo "Installing Phold Database..."
+        echo -e "\e[1;36m[Phantom] Installing Phold Database...\e[0m"
 
         mkdir -p {output.db}
         phold install \
         -d {output.db} \
         2> {log} 
 
-        echo "Phold Database Installed"
+        echo -e "\e[1;36m[Phantom] Phold Database Installed\e[0m"
         """
 
 rule phold:
@@ -83,7 +83,7 @@ rule phold:
         gbk = config["input"]["phold"],
         db = rules.install_phold.output.db
     output:
-        outdir = config["output"]["phold_dir"],
+        outdir = directory(config["output"]["phold_dir"]),
         gbk = config["output"]["phold_gbk"]
     threads:
         config["threads"]["phold"]
@@ -94,7 +94,7 @@ rule phold:
         ENV["phold"]
     shell:
         """
-        echo "Starting Phold for {wildcards.genome}..."
+        echo -e "\e[1;36m[Phantom] Starting Phold for {wildcards.genome}...\e[0m"
 
         mkdir -p {output.outdir}
         phold run \
@@ -107,7 +107,7 @@ rule phold:
         1> {log.stdout} \
         2> {log.errout}
         
-        echo "Phold Complete"
+        echo -e "\e[1;36m[Phantom] Phold Complete\e[0m"
         """
 
 rule phold_all:
@@ -127,14 +127,14 @@ rule install_phynteny:
         outdir = subpath(output.db, parent=True)
     shell:
         """
-        echo "Installing Phynteny Database..."
+        echo -e "\e[1;36m[Phantom] Installing Phynteny Database...\e[0m"
 
         mkdir -p {params.outdir}
         install_models \
         -o {params.outdir} \
         2> {log}
         
-        echo "Phynteny Database Installed"
+        echo -e "\e[1;36m[Phantom] Phynteny Database Installed\e[0m"
         """
 
 rule phynteny:
@@ -152,7 +152,7 @@ rule phynteny:
         ENV["phynteny"]
     shell:
         """
-        echo "Starting Phynteny for {wildcards.genome}..."
+        echo -e "\e[1;36m[Phantom] Starting Phynteny for {wildcards.genome}...\e[0m"
 
         mkdir -p {output.outdir}
         phynteny_transformer \
@@ -163,7 +163,7 @@ rule phynteny:
         1> {log.stdout} \
         2> {log.errout}
         
-        echo "Phynteny Complete"
+        echo -e "\e[1;36m[Phantom] Phynteny Complete\e[0m"
         """
 
 rule phynteny_all:

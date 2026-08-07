@@ -3,6 +3,9 @@ import subprocess
 import argparse
 import shutil
 import time
+import threading
+import os
+from pathlib import Path
 
 __version__ = "0.1.0"
 
@@ -16,7 +19,15 @@ def print_logo():
     |_|     |_| |_\_____|_| |_| \__)___/|_|_|_|
                                            
     """
-    print(logo)
+    time.sleep(.5)  # Pause for 1 second before printing the logo
+    for line in logo.strip('\n').split('\n'):
+        for char in line:
+            print(char, end='', flush=True)  # Print each character without a newline and flush the output
+            time.sleep(0.0025)  # Pause for 0.01 seconds between characters
+        print()  # Print a newline after each line of the logo
+        sys.stdout.flush()  # Ensure the line is printed immediately
+        time.sleep(0.25)  # Pause for 0.5 seconds between lines
+    time.sleep(1.0)  # Pause for 2.0 seconds to allow the user to read the logo
 
 # A function to add arguments to the parser
 def add_arguments(parser):
@@ -98,9 +109,44 @@ def run_program(args, snakemake_flags):
     # allow snakemake flags to be used
     cmd.extend(snakemake_flags)
 
-    print(f"Executing command: {' '.join(cmd)}")
-    result = subprocess.run(cmd)
-    sys.exit(result.returncode)
+    logo_thread = threading.Thread(target=print_logo)
+    logo_thread.start()
+
+    custom_env = os.environ.copy()
+    custom_env["FORCE_COLOR"] = "1"  # Force color output for Snakemake
+    custom_env["PYTHONUNBUFFERED"] = "1"  # Ensure Python output is unbuffered
+
+    process = subprocess.Popen(
+        cmd, 
+        stdout=subprocess.PIPE, 
+        stderr=subprocess.STDOUT,
+        text=True,
+        bufsize=1,  # Line-buffered
+        env=custom_env
+    )
+
+    logo_thread.join()  # Wait for the logo to finish printing before proceeding
+
+    print(f"[INFO] Executing command: {' '.join(cmd)}")
+
+    Path("workflow/logs/phantom_run").mkdir(parents=True, exist_ok=True)
+    log_path =  Path("workflow/logs/phantom_run/most_recent_phantom_run.log")
+    with open(log_path, "w") as log_file:
+        for line in process.stdout:
+            # 1. Write the raw Snakemake output to the log file unconditionally
+            log_file.write(line)
+            
+            # 2. Filter the screen: Only print lines that contain your custom tag
+            if "[Phantom]" in line:
+                print(line, end="", flush=True)
+
+
+    process.wait()  # Wait for the process to complete
+
+    if process.returncode != 0:
+        print(f"\n\033[1;31m[ERROR] Pipeline failed! Please check '{log_path}' for detailed error logs.\033[0m")
+    
+    sys.exit(process.returncode)
 
 def main():
     if not shutil.which("snakemake"):
@@ -113,11 +159,7 @@ def main():
     )
     add_arguments(parser)
     args, snakemake_flags = parser.parse_known_args()
-    print_logo()
-    time.sleep(2.5)  # Pause for 2.5 seconds to allow the user to read the logo
     run_program(args, snakemake_flags)
-
-
 
 if __name__ == "__main__":
     main()
