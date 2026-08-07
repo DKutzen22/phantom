@@ -99,18 +99,20 @@ rule phold_all:
 
 rule install_phynteny:
     output:
-        db = directory("workflow/databases/phynteny")
+        db = directory("workflow/databases/phynteny/models")
     threads:
         config["threads"]["phynteny"]
     log:
         "logs/phynteny/install_databases.log"
     conda:
         ENV["phynteny"]
+    params:
+        outdir = subpath(output.db, parent=True)
     shell:
         """
-        mkdir -p {output.db}
+        mkdir -p {params.outdir}
         install_models \
-        -o {output.db} \
+        -o {params.outdir} \
         2> {log}
         """
 
