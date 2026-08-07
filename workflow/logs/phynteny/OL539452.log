@@ -1,0 +1,6 @@
+/root/github/phantom/.snakemake/conda/b56a62df9d9066a5de9e8b0a17f5c015_/lib/python3.14/site-packages/src/format_data.py:22: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+2026-08-07 14:43:39.645 | ERROR    | __main__:main:291 - No model files found in: workflow/databases/phynteny
+2026-08-07 14:43:39.645 | INFO     | __main__:main:292 - You need to run 'install_models' to download the models.
+2026-08-07 14:43:39.645 | INFO     | __main__:main:293 - Example: install_models -o /path/to/store/models
+2026-08-07 14:43:39.645 | INFO     | __main__:main:294 - Then run this command with: -m /path/to/store/models
