@@ -123,13 +123,15 @@ rule install_phynteny:
         f"{config["log"]["error_directory"]}/phynteny/install_databases.log"
     conda:
         ENV["phynteny"]
+    params:
+        outdir = subpath(output.db, parent=True)
     shell:
         """
         echo "Installing Phynteny Database..."
 
         mkdir -p {output.db}
         install_models \
-        -o {output.db} \
+        -o {params.outdir} \
         2> {log}
         
         echo "Phynteny Database Installed"
