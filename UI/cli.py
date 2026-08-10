@@ -109,6 +109,7 @@ def run_program(args, snakemake_flags):
     # allow snakemake flags to be used
     cmd.extend(snakemake_flags)
 
+    # Start the logo printing in a separate thread
     logo_thread = threading.Thread(target=print_logo)
     logo_thread.start()
 
@@ -129,6 +130,9 @@ def run_program(args, snakemake_flags):
 
     print(f"[INFO] Executing command: {' '.join(cmd)}")
 
+    start_time = time.time()
+    last_print_time = start_time
+
     Path("workflow/logs/phantom_run").mkdir(parents=True, exist_ok=True)
     log_path =  Path("workflow/logs/phantom_run/most_recent_phantom_run.log")
     with open(log_path, "w") as log_file:
@@ -138,14 +142,40 @@ def run_program(args, snakemake_flags):
             
             # 2. Filter the screen: Only print lines that contain your custom tag
             if "[Phantom]" in line:
-                print(line, end="", flush=True)
+                current_time = time.time() # Get the current time
+
+                step_duration = current_time - last_print_time
+                last_print_time = current_time  # Update the last print time
+
+                clean_line = line.rstrip()  # Remove trailing whitespace and newline characters
+
+
+                print(f"{clean_line} \033[90m(Took {step_duration:.1f}s)\033[0m", flush=True)
 
 
     process.wait()  # Wait for the process to complete
+    total_duration = time.time() - start_time
+    total_minutes = int(total_duration // 60)
+    total_seconds = int(total_duration % 60)
 
-    if process.returncode != 0:
-        print(f"\n\033[1;31m[ERROR] Pipeline failed! Please check '{log_path}' for detailed error logs.\033[0m")
-    
+    if process.returncode == 0:
+        print(f"\n\033[1;32m[Phantom] Pipeline finished successfully in {total_minutes}m {total_seconds}s!\033[0m\n")
+    else:
+        print(f"\n\033[1;31m[ERROR] Pipeline failed after {total_minutes}m {total_seconds}s!\033[0m")
+        
+        # Automatically dump the end of the log to the screen so the user sees the error!
+        print("\033[1;33m\n--- SNAKEMAKE ERROR TRACE ---\033[0m")
+        try:
+            with open(log_path, "r") as f:
+                lines = f.readlines()
+                # Print the last 15 lines of the log (usually where the fatal error lives)
+                for log_line in lines[-15:]:
+                    print(log_line, end="")
+        except Exception as e:
+            print(f"Could not read log file: {e}")
+            
+        print(f"\n\033[90m(For the full debug trace, check: {log_path})\033[0m\n")
+        
     sys.exit(process.returncode)
 
 def main():
