@@ -18,7 +18,7 @@ rule get_fasta_from_genbank:
         export NCBI_API_KEY="{params.api_key}"
 
         efetch  -db {params.db} \
-                -id {{genome}} \
+                -id {wildcards.genome} \
                 -format {params.format} \
                 > {output.fasta} \
                 2> {log}
@@ -46,7 +46,7 @@ rule get_gbk_from_genbank:
         export NCBI_API_KEY="{params.api_key}"
 
         efetch  -db {params.db} \
-                -id {{genome}} \
+                -id {wildcards.genome} \
                 -format {params.format} \
                 > {output.gbk} \
                 2> {log}
