@@ -17,6 +17,8 @@ rule get_fasta_from_genbank:
         export EMAIL="{params.email}"
         export NCBI_API_KEY="{params.api_key}"
 
+        set -o pipefail
+        
         efetch  -db {params.db} \
                 -id {wildcards.genome} \
                 -format {params.format} \
