@@ -5,3 +5,4 @@ channels:
   - defaults
 dependencies:
   - entrez-direct=25.3
+  - seqkit=2.13.0

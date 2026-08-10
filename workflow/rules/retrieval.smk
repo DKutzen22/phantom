@@ -20,6 +20,8 @@ rule get_fasta_from_genbank:
         efetch  -db {params.db} \
                 -id {wildcards.genome} \
                 -format {params.format} \
+                2> {log} \
+        | seqkit seq -w 0 \
                 > {output.fasta} \
                 2> {log}
 
