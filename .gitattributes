@@ -1,0 +1,7 @@
+# Ignore internal GitHub settings and workflows
+.github/             export-ignore
+.gitignore           export-ignore
+.gitattributes       export-ignore
+
+# Ignore local tests and development configurations
+.test                export-ignore
