@@ -38,8 +38,22 @@ To set up the Phantom wrapper ensure you are in the phantom directory and enter 
 pip install -e .
 ```
 
-### Phantom Commands
-Before a fasta file can be processed it must be added to the Input directory. Once there the fasta file can be processed by running
+## Phantom Commands
+
+### Genbank
+To process a Phage genome from genbank simply run
+```
+phantom -p {phage_name}
+```
+Or multiple phages using
+```
+phantom -p {phage1_name},{phage2_name},{etc.}
+```
+
+### BYOP (Bring Your Own Phage)
+To process a Phage genome that isn't in genbank or is already on your device. First ensure that the file is in your Input directory and then run
+
+***DO NOT INCLUDE FILE EXTENSIONS IN YOUR FILE NAME***
 ```
 phantom -p {file_name}
 ```
@@ -47,13 +61,16 @@ Or multiple files using
 ```
 phantom -p {file1_name},{file2_name}
 ```
-Or every file in the Input directory 
+Or every file in the Input directory using
 ```
 phantom
 ```
+Doing this will run the entire Phantom (Pharokka, Phold, and Phynteny) pipeline.
 
-Doing this will run the entire Pharokka, Phold, and Phynteny pipeline.
+### Using Pipeline Portions
 If you wish to run only Pharokka or Phold simple add the flag
+
+***DO NOT INCLUDE FILE EXTENSIONS IN YOUR FILE NAME***
 ```
 phantom -p {file_name} --pharokka
 ```
