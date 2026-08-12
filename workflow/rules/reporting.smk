@@ -11,10 +11,9 @@ rule render_annotation_report:
         qmd = "reports/phage_annotation_overview.qmd",
     output:
         html = "results/reports/samples/{sample}.html",
-    log:
-        "logs/reporting/{sample}.log",
+        log:
     conda:
-        "../envs/reporting.yaml"
+        "../envs/quarto.yaml"
     shell:
         r"""
         mkdir -p $(dirname {output.html})
