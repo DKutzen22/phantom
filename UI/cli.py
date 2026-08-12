@@ -37,7 +37,7 @@ def add_arguments(parser):
         version=f"%(prog)s {__version__}"
     )
     parser.add_argument(
-        "-p", "--phage-name",
+        "-i", "--phage-name",
         nargs="+",  # Accepts multiple phage names
         help=("Define phage(s) to run separated by commas(e.g., MN013074,MN013075,MN013076)."
         " Ensure that the phage fasta file is in the Input folder")

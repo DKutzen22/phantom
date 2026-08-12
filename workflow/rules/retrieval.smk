@@ -1,8 +1,12 @@
+INPUT_DIR = config["input_dir"]
+OUTPUT_DIR = config["output_dir"]
+LOG_DIR = config["log_dir"]
+
 rule get_fasta_from_genbank:
     output:
-        fasta = "Input/{genome}.fasta"
+        fasta = f"{INPUT_DIR}/{{genome}}.fasta",
     log:
-        f"{config["log"]["error_directory"]}/entrez/{{genome}}.log"
+        errout = f"{LOG_DIR}/entrez/{{genome}}_fasta.log",
     conda:
         ENV["entrez"]
     params:
@@ -14,27 +18,25 @@ rule get_fasta_from_genbank:
         """
         echo -e "\e[1;36m[Phantom] Starting GenBank (fasta) Download for {wildcards.genome}...\e[0m"
 
-        export EMAIL="{params.email}"
-        export NCBI_API_KEY="{params.api_key}"
-
-        set -o pipefail
+        export EMAIL="{params.email}" \
+        export NCBI_API_KEY="{params.api_key}" \
         
         efetch  -db {params.db} \
                 -id {wildcards.genome} \
                 -format {params.format} \
-                2> {log} \
+                2> {log.errout} \
         | seqkit seq -w 0 \
                 > {output.fasta} \
-                2> {log}
+                2> {log.errout}
 
         echo -e "\e[1;36m[Phantom] GenBank (fasta) Download Finished for {wildcards.genome}...\e[0m"
         """
 
 rule get_gbk_from_genbank:
     output:
-        gbk = "Input/{genome}.gbk"
+        gbk = f"{INPUT_DIR}/{{genome}}.gbk",
     log:
-        f"{config["log"]["error_directory"]}/entrez/{{genome}}.log"
+        errout = f"{LOG_DIR}/entrez/{{genome}}_gbk.log",
     conda:
         ENV["entrez"]
     params:
@@ -46,14 +48,14 @@ rule get_gbk_from_genbank:
         """
         echo -e "\e[1;36m[Phantom] Starting GenBank (gbk) Download for {wildcards.genome}...\e[0m"
 
-        export EMAIL="{params.email}"
-        export NCBI_API_KEY="{params.api_key}"
+        export EMAIL="{params.email}" \
+        export NCBI_API_KEY="{params.api_key}" \
 
         efetch  -db {params.db} \
                 -id {wildcards.genome} \
                 -format {params.format} \
                 > {output.gbk} \
-                2> {log}
+                2> {log.errout}
 
         echo -e "\e[1;36m[Phantom] GenBank (gbk) Download Finished for {wildcards.genome}...\e[0m"
         """

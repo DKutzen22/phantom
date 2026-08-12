@@ -1,0 +1,12 @@
+---
+title: "Phage Annotation Overview"
+author: "D. Kutzen"
+format:
+  html:
+    grid:
+      margin-width: 350px
+  pdf: default
+reference-location: margin
+citation-location: margin
+---
+
