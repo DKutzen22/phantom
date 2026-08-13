@@ -1,13 +1,18 @@
+INPUT_DIR = config["input_dir"]
+OUTPUT_DIR = config["output_dir"]
+LOG_DIR = config["log_dir"]
+
 rule bacphlip:
     input:
-        genome = "Input/{genome}.fasta"
+        genome = f"{INPUT_DIR}/{{genome}}.fasta",
     output:
-        outdir = directory("Output/{genome}/bacphlip"),
-        input = "Output/{genome}/bacphlip/{genome}.fasta"
+        outdir = directory(f"Output/{{genome}}/bacphlip"),
+        input = f"{OUTPUT_DIR}/{{genome}}/bacphlip/{{genome}}.fasta",
     log:
-        "logs/bacphlip/{genome}.log"
+        stdout = f"{OUTPUT_DIR}/{{genome}}/bacphlip/bacphlip.log",
+        errout = f"{LOG_DIR}/bacphlip/{{genome}}.log",
     conda:
-        ENV["bacphlip"]
+        ENV["bacphlip"],
     shell:
         """
         mkdir -p {output.outdir}
@@ -15,36 +20,38 @@ rule bacphlip:
         bacphlip \
         -i {output.input} \
         -f \
-        2> {log}
+        1> {log.stdout} \
+        2> {log.errout}
         """
 
 rule install_defense_finder:
     output:
-        db = directory("workflow/databases/defense_finder")
+        db = directory(config["database"]["defense_finder"])
     log:
-        "logs/defense_finder/install_databases.log"
+        errout = f"{LOG_DIR}/defense_finder/install_databases.log",
     conda:
-        ENV["defense_finder"]
+        ENV["defense_finder"],
     shell:
         """
         mkdir -p {output.db}
         defense-finder update \
         --models-dir {output.db} \
-        2> {log}
+        2> {log.errout}
         """
 
 rule defense_finder:
     input:
-        genome = "Input/{genome}.fasta",
-        db = rules.install_defense_finder.output.db
+        genome = f"{INPUT_DIR}/{{genome}}.fasta",
+        db = rules.install_defense_finder.output.db,
     output:
-        outdir = directory("Output/{genome}/defense_finder")
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/defense_finder"),
     threads:
-        config["threads"]["defense_finder"]
+        config["threads"]["defense_finder"],
     log:
-        "logs/defense_finder/{genome}.log"
+        stdout = f"{OUTPUT_DIR}/{{genome}}/defense_finder/defense_finder.log",
+        errout = f"{LOG_DIR}/defense_finder/{{genome}}.log",
     conda:
-        ENV["defense_finder"]
+        ENV["defense_finder"],
     shell:
         """
         mkdir -p {output.outdir}
@@ -53,5 +60,6 @@ rule defense_finder:
         -w {threads} \
         -o {output.outdir} \
         --models-dir {input.db} \
-        2> {log}
+        1> {log.stdout} \
+        2> {log.errout}
         """

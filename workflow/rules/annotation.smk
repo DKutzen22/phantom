@@ -1,15 +1,17 @@
+INPUT_DIR = config["input_dir"]
+OUTPUT_DIR = config["output_dir"]
+LOG_DIR = config["log_dir"]
 GENOMES = glob_wildcards("Input/{genome}.fasta").genome
-
 
 rule install_pharokka:
     output:
-        db = directory(config["database"]["pharokka"])
+        db = directory(config["database"]["pharokka"]),
     threads:
-        config["threads"]["pharokka"]
+        config["threads"]["pharokka"],
     log:
-        f"{config["log"]["error_directory"]}/pharokka/install_databases.log"
+        errout = f"{LOG_DIR}/pharokka/install_databases.log",
     conda:
-        ENV["pharokka"]
+        ENV["pharokka"],
     shell:
         """
         echo -e "\033[1;36m[Phantom] Installing Pharokka Database...\033[0m"
@@ -17,25 +19,43 @@ rule install_pharokka:
         mkdir -p {output.db}
         pharokka install \
         -o {output.db} \
-        2> {log}
+        2> {log.errout}
         
         echo -e "\033[1;36m[Phantom] Pharokka Database Installed\033[0m"
         """
 
 rule pharokka:
     input:
-        genome = config["input"]["pharokka"],
-        db = rules.install_pharokka.output.db
+        genome = f"{INPUT_DIR}/{{genome}}.fasta",
+        db = rules.install_pharokka.output.db,
     output:
-        outdir = directory(config["output"]["pharokka_dir"]),
-        gbk = config["output"]["pharokka_gbk"]
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/pharokka"),
+        pht_faa = f"{OUTPUT_DIR}/{{genome}}/phanotate.faa",
+        pht_ffn = f"{OUTPUT_DIR}/{{genome}}/phanotate.ffn",
+        agn_gff = f"{OUTPUT_DIR}/{{genome}}/pharokka_aragorn.gff",
+        agn_txt = f"{OUTPUT_DIR}/{{genome}}/pharokka_aragorn.txt",
+        tsv = f"{OUTPUT_DIR}/{{genome}}/pharokka_cds_final_merged_output.tsv",
+        cds_tsv = f"{OUTPUT_DIR}/{{genome}}/pharokka_cds_functions.tsv",
+        seq_info_tsv = f"{OUTPUT_DIR}/{{genome}}/pharokka_length_gc_cds_density.tsv",
+        mcd_txt = f"{OUTPUT_DIR}/{{genome}}/pharokka_minced_spacers.txt",
+        mcd_gff = f"{OUTPUT_DIR}/{{genome}}/pharokka_minced.gff",
+        mash_tsv = f"{OUTPUT_DIR}/{{genome}}/pharokka_top_hits_mash_inphared.tsv",
+        gbk = f"{OUTPUT_DIR}/{{genome}}/pharokka.gbk",
+        gff = f"{OUTPUT_DIR}/{{genome}}/pharokka.gff",
+        tbl = f"{OUTPUT_DIR}/{{genome}}/pharokka.tbl",
+        terL_faa = f"{OUTPUT_DIR}/{{genome}}/terL.faa",
+        terL_ffn = f"{OUTPUT_DIR}/{{genome}}/terL.ffn",
+        card_tsv = f"{OUTPUT_DIR}/{{genome}}/top_hits_card.tsv",
+        vfdb_tsv = f"{OUTPUT_DIR}/{{genome}}/top_hits_vfdb.tsv",
+        trna_gff = f"{OUTPUT_DIR}/{{genome}}/trnascan_out.gff",
+        trna_sec = f"{OUTPUT_DIR}/{{genome}}/trnascan_out.sec",
     threads:
-        config["threads"]["pharokka"]
+        config["threads"]["pharokka"],
     log:
-        errout = f"{config["log"]["error_directory"]}/pharokka/{{genome}}.log",
-        stdout = f"{config["log"]["standard_directory"]}/pharokka/pharokka.log"
+        stdout = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka.log",
+        errout = f"{LOG_DIR}/pharokka/{{genome}}.log",
     conda:
-        ENV["pharokka"]
+        ENV["pharokka"],
     shell:
         """
         echo -e "\033[1;36m[Phantom]Starting Pharokka for {wildcards.genome}...\033[0m"
@@ -47,7 +67,7 @@ rule pharokka:
         -f \
         -d {input.db} \
         -t {threads} \
-        > {log.stdout} \
+        1> {log.stdout} \
         2> {log.errout}
         
         echo -e "\033[1;36m[Phantom] Pharokka Complete\033[0m"
@@ -55,17 +75,17 @@ rule pharokka:
 
 rule pharokka_all:
     input:
-        expand("Output/{genome}/pharokka", genome=GENOMES)
+        expand(f"{OUTPUT_DIR}/{{genome}}/pharokka", genome=GENOMES),
 
 rule install_phold:
     output:
-        db = directory(config["database"]["phold"])
+        db = directory(config["database"]["phold"]),
     threads:
-        config["threads"]["phold"]
+        config["threads"]["phold"],
     log:
-        f"{config["log"]["error_directory"]}/phold/install_databases.log"
+        errout = f"{LOG_DIR}/phold/install_databases.log",
     conda:
-        ENV["phold"]
+        ENV["phold"],
     shell:
         """
         echo -e "\033[1;36m[Phantom] Installing Phold Database...\033[0m"
@@ -73,25 +93,31 @@ rule install_phold:
         mkdir -p {output.db}
         phold install \
         -d {output.db} \
-        2> {log} 
+        2> {log.errout} 
 
         echo -e "\033[1;36m[Phantom] Phold Database Installed\033[0m"
         """
 
 rule phold:
     input:
-        gbk = config["input"]["phold"],
-        db = rules.install_phold.output.db
+        gbk = rules.pharokka.output.gbk,
+        db = rules.install_phold.output.db,
     output:
-        outdir = directory(config["output"]["phold_dir"]),
-        gbk = config["output"]["phold_gbk"]
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phold"),
+        struct = f"{OUTPUT_DIR}/{{genome}}/phold_3di.fasta",
+        aa = f"{OUTPUT_DIR}/{{genome}}/phold_aa.fasta",
+        all_cds = f"{OUTPUT_DIR}/{{genome}}/phold_all_cds_functions.tsv",
+        per_cds = f"{OUTPUT_DIR}/{{genome}}/phold_per_cds_predictions.tsv",
+        struct_all_prob = f"{OUTPUT_DIR}/{{genome}}/phold_prostT5_3di_all_probabilities.json",
+        struct_mean_prob = f"{OUTPUT_DIR}/{{genome}}/phold_prostT5_3di_mean_probabilities.csv",
+        gbk = f"{OUTPUT_DIR}/{{genome}}/phold.gbk",
     threads:
-        config["threads"]["phold"]
+        config["threads"]["phold"],
     log:
-        errout = f"{config["log"]["error_directory"]}/phold/{{genome}}.log",
-        stdout = f"{config["log"]["standard_directory"]}/phold/phold.log"
+        stdout = f"{OUTPUT_DIR}/{{genome}}/phold/phold.log",
+        errout = f"{LOG_DIR}/phold/{{genome}}.log",
     conda:
-        ENV["phold"]
+        ENV["phold"],
     shell:
         """
         echo -e "\033[1;36m[Phantom] Starting Phold for {wildcards.genome}...\033[0m"
@@ -112,19 +138,19 @@ rule phold:
 
 rule phold_all:
     input:
-        expand("Output/{genome}/phold", genome=GENOMES)
+        expand(f"{OUTPUT_DIR}/{{genome}}/phold", genome=GENOMES),
 
 rule install_phynteny:
     output:
-        db = directory(config["database"]["phynteny"])
+        db = directory(config["database"]["phynteny"]),
     threads:
-        config["threads"]["phynteny"]
+        config["threads"]["phynteny"],
     log:
-        f"{config["log"]["error_directory"]}/phynteny/install_databases.log"
+        errout = f"{LOG_DIR}/phynteny/install_databases.log",
     conda:
-        ENV["phynteny"]
+        ENV["phynteny"],
     params:
-        outdir = subpath(output.db, parent=True)
+        outdir = subpath(output.db, parent=True),
     shell:
         """
         echo -e "\033[1;36m[Phantom] Installing Phynteny Database...\033[0m"
@@ -132,24 +158,27 @@ rule install_phynteny:
         mkdir -p {params.outdir}
         install_models \
         -o {params.outdir} \
-        2> {log}
+        2> {log.errout}
         
         echo -e "\033[1;36m[Phantom] Phynteny Database Installed\033[0m"
         """
 
 rule phynteny:
     input:
-        gbk = config["input"]["phynteny"],
-        db = rules.install_phynteny.output.db
+        gbk = rules.phold.output.gbk,
+        db = rules.install_phynteny.output.db,
     output:
-        outdir = directory(config["output"]["phynteny_dir"])
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phynteny"),
+        fasta = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.fasta",
+        gbk = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.gbk",
+        tsv = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.tsv",
     threads:
-        config["threads"]["phynteny"]
+        config["threads"]["phynteny"],
     log:
-        errout = f"{config["log"]["error_directory"]}/phynteny/{{genome}}.log",
-        stdout = f"{config["log"]["standard_directory"]}/phynteny/phynteny.log"
+        stdout = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.log",
+        errout = f"{LOG_DIR}/phynteny/{{genome}}.log",
     conda:
-        ENV["phynteny"]
+        ENV["phynteny"],
     shell:
         """
         echo -e "\033[1;36m[Phantom] Starting Phynteny for {wildcards.genome}...\033[0m"
@@ -168,4 +197,4 @@ rule phynteny:
 
 rule phynteny_all:
     input:
-        expand("Output/{genome}/phynteny", genome=GENOMES)
+        expand(f"{OUTPUT_DIR}/{{genome}}/phynteny", genome=GENOMES)

@@ -1,0 +1,7 @@
+name: quarto
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  -
