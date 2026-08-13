@@ -19,15 +19,15 @@ def print_logo():
     |_|     |_| |_\_____|_| |_| \__)___/|_|_|_|
                                            
     """
-    time.sleep(.5)  # Pause for 1 second before printing the logo
+    time.sleep(.5)  # Pause for .5 seconds before printing the logo
     for line in logo.strip('\n').split('\n'):
         for char in line:
             print(char, end='', flush=True)  # Print each character without a newline and flush the output
-            time.sleep(0.0025)  # Pause for 0.01 seconds between characters
+            time.sleep(0.0025)  # Pause for 0.0025 seconds between characters
         print()  # Print a newline after each line of the logo
         sys.stdout.flush()  # Ensure the line is printed immediately
-        time.sleep(0.25)  # Pause for 0.5 seconds between lines
-    time.sleep(1.0)  # Pause for 2.0 seconds to allow the user to read the logo
+        time.sleep(0.25)  # Pause for 0.25 seconds between lines
+    time.sleep(1.0)  # Pause for 1.0 seconds to allow the user to read the logo
 
 # A function to add arguments to the parser
 def add_arguments(parser):
