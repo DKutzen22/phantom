@@ -1,0 +1,13 @@
+# profiles/k8s/config.yaml
+
+executor: kubernetes
+jobs: 20                     # Maximum number of concurrent pods to spin up
+use-conda: true
+
+# The container image Snakemake will pull to run the jobs. 
+# This needs to be an image that has Snakemake and Conda pre-installed!
+container-image: "snakemake/snakemake:latest" 
+
+k8s-namespace: "phantom-jobs" # The namespace where pods will be deployed
+default-resources:
+  - mem_mb: 8000

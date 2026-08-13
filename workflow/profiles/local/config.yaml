@@ -1,0 +1,18 @@
+# profiles/local/config.yaml
+
+executor: local            # Use the local executor for running jobs
+
+# --- Core Execution ---
+use-conda: true              # Always use conda environments
+conda-frontend: mamba        # Uses mamba (if installed) to solve environments 10x faster
+cores: 4                     # Safe default for local execution
+
+# --- Error Handling & Logging ---
+keep-going: true             # If one phage genome fails, continue processing the others
+restart-times: 1             # If a job fails (e.g., download timeout), try exactly one more time
+printshellcmds: true         # Ensure bash commands are sent to our phantom_run.log file
+
+# --- Resource Management ---
+default-resources:
+  - mem_mb=8000              # Cap default memory usage at 8GB to prevent out-of-memory crashes
+  - tmpdir="/tmp"            # explicitly route temporary files to the standard Linux tmp directory

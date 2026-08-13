@@ -81,7 +81,7 @@ def add_arguments(parser):
 
     parser.add_argument(
         "--cores",
-        default="4",
+        default=None,
         help="Number of cores to use for Snakemake (default: 4)"
     )
     parser.add_argument(
@@ -90,6 +90,12 @@ def add_arguments(parser):
         help="Perform a dry run to see which steps will be executed without actually running them."
     )
 
+    parser.add_argument(
+        "-e", "--executor",
+        choices=["local", "slurm", "k8s"],
+        default="local",
+        help="Specify the executor for Snakemake. Options are 'local', 'slurm', or 'k8s'. Default is 'local'."
+    )
 # A function that takes the input of the parser and returns which program will be run
 def program_use(args):
     if args.phynteny:
@@ -114,12 +120,18 @@ def get_files_in_phage_name(args, program):
     return [f"Output/{phage}/{program}" for phage in phage_list] # Builds the output list
 
 def run_program(args, snakemake_flags):
+    # Dynamically select the profile directory based on the user's flag!
+    profile_path = BASE_DIR / "workflow" / "profiles" / args.executor / "config.yaml"
+
     cmd = [
         "snakemake",
         "-s", str(BASE_DIR / "workflow" / "Snakefile"),
-        f"--cores={args.cores}",
-        "--use-conda"
+        f"--profile={profile_path}"
         ]
+
+    if args.cores:
+        cmd.append(f"--cores={args.cores}")
+        print(f"[INFO] Using {args.cores} cores for Snakemake execution.")
 
     # Add the dry-run flag if specified, made to explicitly show user the dry-run flag exists
     if args.dry_run:
