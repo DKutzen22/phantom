@@ -29,6 +29,11 @@ def print_logo():
         time.sleep(0.25)  # Pause for 0.25 seconds between lines
     time.sleep(1.0)  # Pause for 1.0 seconds to allow the user to read the logo
 
+def get_minutes_seconds(duration):
+    total_minutes = int(duration // 60)
+    total_seconds = int(duration % 60)
+    return total_minutes, total_seconds
+
 # A function to add arguments to the parser
 def add_arguments(parser):
     parser.add_argument(
@@ -43,30 +48,33 @@ def add_arguments(parser):
         " Ensure that the phage fasta file is in the Input folder")
     )
 
-    # Add mutually exclusive group for program choice
-    program_choice = parser.add_mutually_exclusive_group(required=False)
-    program_choice.add_argument(
+    # Add arguments for choosing which program to run
+    parser.add_argument(
+        "--gb-fasta",
+        action="store_true",
+        help="Downloads the Fasta Genbank file for the specified phage"
+    )
+    parser.add_argument(
+        "--gb-gbk",
+        action="store_true",
+        help="Downloads the gbk Genbank file for the specified phage"
+    )
+    parser.add_argument(
         "--pharokka",
         action="store_true",
         help="Run Pharokka"
     )
-    program_choice.add_argument(
+    parser.add_argument(
         "--phold",
         action="store_true",
         help="Run Phold"
     )
-    program_choice.add_argument(
+    parser.add_argument(
         "--phynteny",
         action="store_true",
         help="Run Phynteny"
     )
 
-    parser.add_argument(
-        "-t", "--target",
-        dest = "target_file",
-        default = None, # Will default to all 
-        help="The target output to build (e.g., Output/MN013074/pharokka)"
-    )
     parser.add_argument(
         "--cores",
         default="4",
@@ -81,11 +89,17 @@ def program_use(args):
         return "phold"
     elif args.pharokka:
         return "pharokka"
+    elif args.gb_fasta and args.gb_gbk:
+        return "genbank_both"
+    elif args.gb_fasta:
+        return "genbank_fasta"
+    elif args.gb_gbk:
+        return "genbank_gbk"
     else:
         return "phynteny"  # default program if none specified
 
 # A function that takes the phage names and returns the target output files for Snakemake
-def get_files_in_phageName(args, program):
+def get_files_in_phage_name(args, program):
     raw_string = ",".join(args.phage_name)  # Join the list into a single string
     phage_list = [p.strip() for p in raw_string.split(",") if p.strip()] # Splits input along commas and removes and white space
     return [f"Output/{phage}/{program}" for phage in phage_list] # Builds the output list
@@ -97,12 +111,12 @@ def run_program(args, snakemake_flags):
         "--use-conda"
         ]
 
-    # adds target file if -t or --target flag is added
-    if args.target_file:
-        cmd.append(args.target_file)
     # adds phage names if -p or --phage-name flag is added
-    elif args.phage_name:
-        cmd.extend(get_files_in_phageName(args, program_use(args)))
+    if args.phage_name:
+        cmd.extend(get_files_in_phage_name(args, program_use(args)))
+    elif args.gb_fasta or args.gb_gbk:
+        print("[INFO] No phage names provided. Please specify phage names using the -i or --phage-name flag to download Genbank files.")
+        return 3
     else:
         cmd.append(f"{program_use(args)}_all")
 
@@ -150,18 +164,16 @@ def run_program(args, snakemake_flags):
                 clean_line = line.rstrip()  # Remove trailing whitespace and newline characters
 
 
-                print(f"{clean_line} \033[90m(Took {step_duration:.1f}s)\033[0m", flush=True)
+                print(f"{clean_line} \033[90m(Took {get_minutes_seconds(step_duration)[0]}m {get_minutes_seconds(step_duration)[1]}s)\033[0m", flush=True)
 
 
     process.wait()  # Wait for the process to complete
     total_duration = time.time() - start_time
-    total_minutes = int(total_duration // 60)
-    total_seconds = int(total_duration % 60)
 
     if process.returncode == 0:
-        print(f"\n\033[1;32m[Phantom] Pipeline finished successfully in {total_minutes}m {total_seconds}s!\033[0m\n")
+        print(f"\n\033[1;32m[Phantom] Pipeline finished successfully in {get_minutes_seconds(total_duration)[0]}m {get_minutes_seconds(total_duration)[1]}s!\033[0m\n")
     else:
-        print(f"\n\033[1;31m[ERROR] Pipeline failed after {total_minutes}m {total_seconds}s!\033[0m")
+        print(f"\n\033[1;31m[ERROR] Pipeline failed after {get_minutes_seconds(total_duration)[0]}m {get_minutes_seconds(total_duration)[1]}s!\033[0m")
         
         # Automatically dump the end of the log to the screen so the user sees the error!
         print("\033[1;33m\n--- SNAKEMAKE ERROR TRACE ---\033[0m")
@@ -189,7 +201,11 @@ def main():
     )
     add_arguments(parser)
     args, snakemake_flags = parser.parse_known_args()
-    run_program(args, snakemake_flags)
+    try:
+        run_program(args, snakemake_flags)
+    except KeyboardInterrupt:
+        print("\n[INFO] Execution interrupted by user. Exiting...")
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
