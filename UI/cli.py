@@ -9,6 +9,10 @@ from pathlib import Path
 
 __version__ = "0.1.0"
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+log_dir = BASE_DIR / "workflow" / "logs" / "phantom_run"
+log_path = log_dir / "most_recent_phantom_run.log"
+
 def print_logo():
     logo = r"""
      ______  _                                 
@@ -80,6 +84,11 @@ def add_arguments(parser):
         default="4",
         help="Number of cores to use for Snakemake (default: 4)"
     )
+    parser.add_argument(
+        "-n", "--dry-run",
+        action="store_true",
+        help="Perform a dry run to see which steps will be executed without actually running them."
+    )
 
 # A function that takes the input of the parser and returns which program will be run
 def program_use(args):
@@ -107,9 +116,14 @@ def get_files_in_phage_name(args, program):
 def run_program(args, snakemake_flags):
     cmd = [
         "snakemake",
+        "-s", str(BASE_DIR / "workflow" / "Snakefile"),
         f"--cores={args.cores}",
         "--use-conda"
         ]
+
+    # Add the dry-run flag if specified, made to explicitly show user the dry-run flag exists
+    if args.dry_run:
+        cmd.append("--dry-run")
 
     # adds phage names if -p or --phage-name flag is added
     if args.phage_name:
@@ -147,13 +161,18 @@ def run_program(args, snakemake_flags):
     start_time = time.time()
     last_print_time = start_time
 
-    Path("workflow/logs/phantom_run").mkdir(parents=True, exist_ok=True)
-    log_path =  Path("workflow/logs/phantom_run/most_recent_phantom_run.log")
-    with open(log_path, "w") as log_file:
+    timestamp = time.strftime("%Y-%m-%d_%H:%M:%S")
+
+    log_dir.mkdir(parents=True, exist_ok=True)
+
+    historical_log = log_dir / f"phantom_run_{timestamp}.log"
+    log_path = log_dir / f"most_recent_phantom_run.log"
+    with open(historical_log, "w") as log_file, open(log_path, "w") as recent_log_file:
         for line in process.stdout:
             # 1. Write the raw Snakemake output to the log file unconditionally
             log_file.write(line)
-            
+            recent_log_file.write(line)
+
             # 2. Filter the screen: Only print lines that contain your custom tag
             if "[Phantom]" in line:
                 current_time = time.time() # Get the current time
@@ -163,17 +182,18 @@ def run_program(args, snakemake_flags):
 
                 clean_line = line.rstrip()  # Remove trailing whitespace and newline characters
 
-
-                print(f"{clean_line} \033[90m(Took {get_minutes_seconds(step_duration)[0]}m {get_minutes_seconds(step_duration)[1]}s)\033[0m", flush=True)
+                min, sec = get_minutes_seconds(step_duration) # get the total duration in minutes and seconds
+                print(f"{clean_line} \033[90m(Took {min}m {sec}s)\033[0m", flush=True)
 
 
     process.wait()  # Wait for the process to complete
     total_duration = time.time() - start_time
 
+    min, sec = get_minutes_seconds(total_duration) # get the total duration in minutes and seconds
     if process.returncode == 0:
-        print(f"\n\033[1;32m[Phantom] Pipeline finished successfully in {get_minutes_seconds(total_duration)[0]}m {get_minutes_seconds(total_duration)[1]}s!\033[0m\n")
+        print(f"\n\033[1;32m[Phantom] Pipeline finished successfully in {min}m {sec}s!\033[0m\n")
     else:
-        print(f"\n\033[1;31m[ERROR] Pipeline failed after {get_minutes_seconds(total_duration)[0]}m {get_minutes_seconds(total_duration)[1]}s!\033[0m")
+        print(f"\n\033[1;31m[ERROR] Pipeline failed after {min}m {sec}s!\033[0m")
         
         # Automatically dump the end of the log to the screen so the user sees the error!
         print("\033[1;33m\n--- SNAKEMAKE ERROR TRACE ---\033[0m")
