@@ -8,6 +8,10 @@
 # annotation tools used by the workflow
 
 
+## PARAMETERS
+# 
+#
+
 def main():
     print("This script is a placeholder for consensus generation functionality.")
 

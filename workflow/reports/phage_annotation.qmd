@@ -3,9 +3,16 @@ title: "Phage Annotation Overview"
 author: "D. Kutzen"
 format:
   html:
+    toc: true
+    toc-depth: 2
+    toc-title: "Contents"
+    embed-resources: true
+    anchor-sections: true
     grid:
       margin-width: 350px
   pdf: default
+execute:
+  echo: false
 reference-location: margin
 citation-location: margin
 ---

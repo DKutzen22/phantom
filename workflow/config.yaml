@@ -11,10 +11,7 @@ environments:
   phynteny: "envs/phynteny.yaml"
   bacphlip: "envs/bacphlip.yaml"
   defense_finder: "envs/defense_finder.yaml"
-
-input_dir: "Input"
-output_dir: "Output"
-log_dir: "workflow/logs"
+  quarto: "envs/quarto.yaml"
 
 database:
   pharokka: "workflow/databases/pharokka"
@@ -25,3 +22,8 @@ database:
 ncbi:
   email: "daltonkkutzen@gmail.com"
   api_key: ""
+
+input_dir: "Input"
+output_dir: "Output"
+log_dir: "workflow/logs"
+

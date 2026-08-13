@@ -53,7 +53,7 @@ phantom -p {phage1_name},{phage2_name},{etc.}
 ### BYOP (Bring Your Own Phage)
 To process a Phage genome that isn't in genbank or is already on your device. First ensure that the file is in your Input directory and then run
 
-***DO NOT INCLUDE FILE EXTENSIONS IN YOUR FILE NAME***
+***DO NOT INCLUDE FILE EXTENSIONS IN YOUR COMMAND***
 ```
 phantom -p {file_name}
 ```
@@ -70,7 +70,7 @@ Doing this will run the entire Phantom (Pharokka, Phold, and Phynteny) pipeline.
 ### Using Pipeline Portions
 If you wish to run only Pharokka or Phold simple add the flag
 
-***DO NOT INCLUDE FILE EXTENSIONS IN YOUR FILE NAME***
+***DO NOT INCLUDE FILE EXTENSIONS IN YOUR COMMAND***
 ```
 phantom -p {file_name} --pharokka
 ```
