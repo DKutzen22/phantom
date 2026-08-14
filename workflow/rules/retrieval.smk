@@ -1,6 +1,7 @@
-INPUT_DIR = config["input_dir"]
-OUTPUT_DIR = config["output_dir"]
-LOG_DIR = config["log_dir"]
+INPUT_DIR = config["directories"]["input"]
+OUTPUT_DIR = config["directories"]["output"]
+LOG_DIR = config["directories"]["logs"]
+ENV_DIR = config["directories"]["environments"]
 
 rule get_fasta_from_genbank:
     output:
@@ -8,7 +9,7 @@ rule get_fasta_from_genbank:
     log:
         errout = f"{LOG_DIR}/entrez/{{genome}}_fasta.log",
     conda:
-        ENV["entrez"]
+        f"{ENV_DIR}/entrez.yaml",
     params:
         email = config["ncbi"]["email"],
         api_key = config["ncbi"]["api_key"],
@@ -38,7 +39,7 @@ rule get_gbk_from_genbank:
     log:
         errout = f"{LOG_DIR}/entrez/{{genome}}_gbk.log",
     conda:
-        ENV["entrez"]
+        f"{ENV_DIR}/entrez.yaml",
     params:
         email = config["ncbi"]["email"],
         api_key = config["ncbi"]["api_key"],

@@ -1,6 +1,7 @@
-INPUT_DIR = config["input_dir"]
-OUTPUT_DIR = config["output_dir"]
-LOG_DIR = config["log_dir"]
+INPUT_DIR = config["directories"]["input"]
+OUTPUT_DIR = config["directories"]["output"]
+LOG_DIR = config["directories"]["logs"]
+ENV_DIR = config["directories"]["environments"]
 
 rule bacphlip:
     input:
@@ -12,7 +13,7 @@ rule bacphlip:
         stdout = f"{OUTPUT_DIR}/{{genome}}/bacphlip/bacphlip.log",
         errout = f"{LOG_DIR}/bacphlip/{{genome}}.log",
     conda:
-        ENV["bacphlip"],
+        f"{ENV_DIR}/bacphlip.yaml",
     shell:
         """
         mkdir -p {output.outdir}
@@ -30,7 +31,7 @@ rule install_defense_finder:
     log:
         errout = f"{LOG_DIR}/defense_finder/install_databases.log",
     conda:
-        ENV["defense_finder"],
+        f"{ENV_DIR}/defense_finder.yaml",
     shell:
         """
         mkdir -p {output.db}
@@ -51,7 +52,7 @@ rule defense_finder:
         stdout = f"{OUTPUT_DIR}/{{genome}}/defense_finder/defense_finder.log",
         errout = f"{LOG_DIR}/defense_finder/{{genome}}.log",
     conda:
-        ENV["defense_finder"],
+        f"{ENV_DIR}/defense_finder.yaml",
     shell:
         """
         mkdir -p {output.outdir}

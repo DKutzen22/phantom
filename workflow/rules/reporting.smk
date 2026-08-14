@@ -1,6 +1,7 @@
-INPUT_DIR = config["input_dir"]
-OUTPUT_DIR = config["output_dir"]
-LOG_DIR = config["log_dir"]
+INPUT_DIR = config["directories"]["input"]
+OUTPUT_DIR = config["directories"]["output"]
+LOG_DIR = config["directories"]["logs"]
+ENV_DIR = config["directories"]["environments"]
 
 rule render_annotation_report:
     input:
@@ -14,7 +15,7 @@ rule render_annotation_report:
         stdout = f"{OUTPUT_DIR}/{{genome}}/reporting/reporting.log",
         errout = f"{LOG_DIR}/reporting/{{genome}}.log",
     conda:
-        ENV["quarto"],
+        f"{ENV_DIR}/quarto.yaml",
     shell:
         r"""
         mkdir -p $(dirname {output.html})

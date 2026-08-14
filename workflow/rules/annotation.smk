@@ -1,6 +1,7 @@
-INPUT_DIR = config["input_dir"]
-OUTPUT_DIR = config["output_dir"]
-LOG_DIR = config["log_dir"]
+INPUT_DIR = config["directories"]["input"]
+OUTPUT_DIR = config["directories"]["output"]
+LOG_DIR = config["directories"]["logs"]
+ENV_DIR = config["directories"]["environments"]
 GENOMES = glob_wildcards("Input/{genome}.fasta").genome
 
 rule install_pharokka:
@@ -11,7 +12,7 @@ rule install_pharokka:
     log:
         errout = f"{LOG_DIR}/pharokka/install_databases.log",
     conda:
-        ENV["pharokka"],
+        f"{ENV_DIR}/pharokka.yaml",
     shell:
         """
         echo -e "\033[1;36m[Phantom] Installing Pharokka Database...\033[0m"
@@ -55,7 +56,7 @@ rule pharokka:
         stdout = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka.log",
         errout = f"{LOG_DIR}/pharokka/{{genome}}.log",
     conda:
-        ENV["pharokka"],
+        f"{ENV_DIR}/pharokka.yaml",
     shell:
         """
         echo -e "\033[1;36m[Phantom]Starting Pharokka for {wildcards.genome}...\033[0m"
@@ -85,7 +86,7 @@ rule install_phold:
     log:
         errout = f"{LOG_DIR}/phold/install_databases.log",
     conda:
-        ENV["phold"],
+        f"{ENV_DIR}/phold.yaml",
     shell:
         """
         echo -e "\033[1;36m[Phantom] Installing Phold Database...\033[0m"
@@ -117,7 +118,7 @@ rule phold:
         stdout = f"{OUTPUT_DIR}/{{genome}}/phold/phold.log",
         errout = f"{LOG_DIR}/phold/{{genome}}.log",
     conda:
-        ENV["phold"],
+        f"{ENV_DIR}/phold.yaml",
     shell:
         """
         echo -e "\033[1;36m[Phantom] Starting Phold for {wildcards.genome}...\033[0m"
@@ -148,7 +149,7 @@ rule install_phynteny:
     log:
         errout = f"{LOG_DIR}/phynteny/install_databases.log",
     conda:
-        ENV["phynteny"],
+        f"{ENV_DIR}/phynteny.yaml",
     params:
         outdir = subpath(output.db, parent=True),
     shell:
@@ -178,7 +179,7 @@ rule phynteny:
         stdout = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.log",
         errout = f"{LOG_DIR}/phynteny/{{genome}}.log",
     conda:
-        ENV["phynteny"],
+        f"{ENV_DIR}/phynteny.yaml",
     shell:
         """
         echo -e "\033[1;36m[Phantom] Starting Phynteny for {wildcards.genome}...\033[0m"
