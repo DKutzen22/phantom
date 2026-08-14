@@ -1,19 +1,37 @@
 ---
-title: "Phage Annotation Overview"
+title: "Genome Annotation Report: [Phage Name]"
 author: "D. Kutzen"
 format:
   html:
     toc: true
     toc-depth: 2
     toc-title: "Contents"
-    embed-resources: true
+    number-sections: true
     anchor-sections: true
+    code-fold: true
+    code-summary: "Click to show/hide code"
+    embed-resources: true
     grid:
       margin-width: 350px
   pdf: default
 execute:
   echo: false
+  warning: false
+  message: false
 reference-location: margin
 citation-location: margin
 ---
 
+# Executive summary
+
+This report describes the genomic annotation of **`r phage_name`**, a bacteriophage with assembly identifier **`r assembly_id`**. Annotation was performed using three complementary approaches:
+
+- **Pharokka** for phage-focused functional annotation, including coding-sequence prediction and homology-based functional assignment.
+- **PHOLD** for protein-function prediction using remote homology detection and structural similarity.
+- **Phynteny** for gene-function prediction based on conserved genomic neighborhoods and synteny.
+
+The integrated annotation is intended to identify major functional modules, characterize the predicted proteome, evaluate the genome for features relevant to phage therapy, and highlight genes that remain hypothetical or require manual review.
+
+# Assembly Statistics
+
+# Annotation Summary
