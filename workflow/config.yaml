@@ -4,15 +4,12 @@ threads:
   phynteny: 2
   defense_finder: 2
 
-environments:
-  entrez: "envs/entrez.yaml"
-  pharokka: "envs/pharokka.yaml"
-  phold: "envs/phold.yaml"
-  phynteny: "envs/phynteny.yaml"
-  bacphlip: "envs/bacphlip.yaml"
-  defense_finder: "envs/defense_finder.yaml"
-  quarto: "envs/quarto.yaml"
-
+directories:
+  input: "Input"
+  output: "Output"
+  logs: "workflow/logs"
+  environments: "workflow/envs"
+  
 database:
   pharokka: "workflow/databases/pharokka"
   phold: "workflow/databases/phold"
@@ -22,11 +19,6 @@ database:
 ncbi:
   email: "daltonkkutzen@gmail.com"
   api_key: ""
-  
-directories:
-  input: "Input"
-  output: "Output"
-  logs: "workflow/logs"
-  environments: "workflow/envs"
+
 
 
