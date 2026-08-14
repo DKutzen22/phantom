@@ -3,10 +3,10 @@ message: #
 authors:
 - family-names: "Kutzen"
   given-names: "Dalton"
-  orcid: "https://orcid.org/0000-0000-0000-0000"
+  orcid: #enter orcid
 - family-names: "Wilmott"
   given-names: "Landon"
-  orcid: "https://orcid.org/0000-0000-0000-0000"
+  orcid: #enter orcid
 title: "phantom"
 version: 1.0.0
 doi: #enter zenodo doi
