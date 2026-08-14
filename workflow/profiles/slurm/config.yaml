@@ -1,0 +1,14 @@
+# profiles/slurm/config.yaml
+
+executor: slurm
+jobs: 50                     # Maximum number of jobs submitted to the queue at once
+use-conda: true
+conda-frontend: mamba
+keep-going: true
+retries: 3                   # SLURM nodes fail often, higher retries are safer
+
+default-resources:
+  - slurm_partition: "standard" # The default queue name on the SLURM cluster
+  - slurm_account: "my_account" # (Optional) Billing account if required
+  - mem_mb: 8000
+  - runtime: 120                # Max runtime in minutes before SLURM kills the job
