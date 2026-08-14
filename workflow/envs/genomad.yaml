@@ -1,0 +1,6 @@
+name: genomad
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - genomad=1.12.0

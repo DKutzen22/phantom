@@ -1,0 +1,6 @@
+name: viral_verify
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - viralverify=1.1

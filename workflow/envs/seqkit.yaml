@@ -1,6 +1,6 @@
 name: seqkit
 channels:
-  - conda-forge
   - bioconda
+  - conda-forge
 dependencies:
   - seqkit=2.13.0

@@ -1,8 +1,7 @@
 name: bacphlip
 channels:
-  - conda-forge
   - bioconda
-  - defaults
+  - conda-forge
 dependencies:
   - bacphlip=0.9.6
   - hmmer>=3.2.1

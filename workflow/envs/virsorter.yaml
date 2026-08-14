@@ -1,0 +1,6 @@
+name: virsorter
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - virsorter=2.2.4

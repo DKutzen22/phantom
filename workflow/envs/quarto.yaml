@@ -1,8 +1,7 @@
 name: quarto
 channels:
-  - conda-forge
   - bioconda
-  - defaults
+  - conda-forge
 dependencies:
   - quarto
   - jupyter
