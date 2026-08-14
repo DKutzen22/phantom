@@ -2,7 +2,6 @@ name: defense-finder
 channels:
   - conda-forge
   - bioconda
-  - defaults
 dependencies:
   - defense-finder=3.0.0
   - hmmer>=3.4

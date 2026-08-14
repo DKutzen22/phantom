@@ -2,7 +2,6 @@ name: phynteny
 channels:
   - conda-forge
   - bioconda
-  - defaults
 dependencies:
   - setuptools<81
   - phynteny_transformer=0.1.3

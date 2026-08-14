@@ -4,4 +4,7 @@ channels:
   - bioconda
   - defaults
 dependencies:
-  -
+  - quarto
+  - jupyter
+  - matplotlib
+  - pandas
