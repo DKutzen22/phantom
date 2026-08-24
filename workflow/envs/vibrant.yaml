@@ -1,6 +1,6 @@
 name: vibrant
 channels:
-  - bioconda
   - conda-forge
+  - bioconda
 dependencies:
   - vibrant=1.2.1

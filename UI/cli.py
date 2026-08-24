@@ -6,6 +6,7 @@ import time
 import threading
 import os
 from pathlib import Path
+import re
 
 __version__ = "0.1.0"
 
@@ -179,23 +180,42 @@ def run_program(args, snakemake_flags):
 
     historical_log = log_dir / f"phantom_run_{timestamp}.log"
     log_path = log_dir / f"most_recent_phantom_run.log"
+
+    active_timers = {}
+
     with open(historical_log, "w") as log_file, open(log_path, "w") as recent_log_file:
         for line in process.stdout:
             # 1. Write the raw Snakemake output to the log file unconditionally
             log_file.write(line)
             recent_log_file.write(line)
 
+            if "echo" in line:
+                continue  # Skip lines that contain "echo"
+
             # 2. Filter the screen: Only print lines that contain your custom tag
             if "[Phantom]" in line:
-                current_time = time.time() # Get the current time
+                clean_line = line.strip()
 
-                step_duration = current_time - last_print_time
-                last_print_time = current_time  # Update the last print time
+                parts = [p.strip() for p in clean_line.split("|")]
 
-                clean_line = line.rstrip()  # Remove trailing whitespace and newline characters
+                if len(parts) == 4:
+                    action = parts[0].replace("[Phantom]", "").strip()
+                    tool = parts[1].strip()
+                    target = parts[2].strip()
+                    message = parts[3].strip()
 
-                min, sec = get_minutes_seconds(step_duration) # get the total duration in minutes and seconds
-                print(f"{clean_line} \033[90m(Took {min}m {sec}s)\033[0m", flush=True)
+                    timer_key = f"{tool}_{target}"
+
+                    if action == "START":
+                        active_timers[timer_key] = time.time()
+                        print(f"\033[1;34m[Phantom] ...\033[0m {message}")
+                    elif action == "COMPLETE":
+                        if timer_key in active_timers:
+                            duration = time.time() - active_timers.pop(timer_key)
+                            min, sec = get_minutes_seconds(duration)
+                            print(f"\033[1;32m[Phantom] ...\033[0m {message} (Completed in {min}m {sec}s)")
+                        else:
+                            print(f"\033[1;32m[Phantom] ...\033[0m {message} (Completion time unknown)")
 
 
     process.wait()  # Wait for the process to complete

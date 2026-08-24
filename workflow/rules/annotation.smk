@@ -15,14 +15,14 @@ rule install_pharokka:
         f"{ENV_DIR}/pharokka.yaml",
     shell:
         """
-        echo -e "\033[1;36m[Phantom] Installing Pharokka Database...\033[0m"
+        echo -e "\033[1;36m[Phantom] START | pharokka | database | Installing Pharokka Database...\033[0m"
 
         mkdir -p {output.db}
         pharokka install \
         -o {output.db} \
         2> {log.errout}
         
-        echo -e "\033[1;36m[Phantom] Pharokka Database Installed\033[0m"
+        echo -e "\033[1;36m[Phantom] COMPLETE | pharokka | database | Pharokka Database Installed\033[0m"
         """
 
 rule pharokka:
@@ -59,7 +59,7 @@ rule pharokka:
         f"{ENV_DIR}/pharokka.yaml",
     shell:
         """
-        echo -e "\033[1;36m[Phantom]Starting Pharokka for {wildcards.genome}...\033[0m"
+        echo -e "\033[1;36m[Phantom] START | pharokka | {wildcards.genome} | Starting Pharokka for {wildcards.genome}...\033[0m"
 
         mkdir -p {output.outdir}
         pharokka run \
@@ -71,7 +71,7 @@ rule pharokka:
         1> {log.stdout} \
         2> {log.errout}
         
-        echo -e "\033[1;36m[Phantom] Pharokka Complete\033[0m"
+        echo -e "\033[1;36m[Phantom] COMPLETE | pharokka | {wildcards.genome} | Pharokka Complete for {wildcards.genome}\033[0m"
         """
 
 rule pharokka_all:
@@ -89,14 +89,14 @@ rule install_phold:
         f"{ENV_DIR}/phold.yaml",
     shell:
         """
-        echo -e "\033[1;36m[Phantom] Installing Phold Database...\033[0m"
+        echo -e "\033[1;36m[Phantom] START | phold | database | Installing Phold Database...\033[0m"
 
         mkdir -p {output.db}
         phold install \
         -d {output.db} \
         2> {log.errout} 
 
-        echo -e "\033[1;36m[Phantom] Phold Database Installed\033[0m"
+        echo -e "\033[1;36m[Phantom] Complete | phold | database | Phold Database Installed\033[0m"
         """
 
 rule phold:
@@ -121,7 +121,7 @@ rule phold:
         f"{ENV_DIR}/phold.yaml",
     shell:
         """
-        echo -e "\033[1;36m[Phantom] Starting Phold for {wildcards.genome}...\033[0m"
+        echo -e "\033[1;36m[Phantom] START | phold | {wildcards.genome} | Starting Phold for {wildcards.genome}...\033[0m"
 
         mkdir -p {output.outdir}
         phold run \
@@ -134,7 +134,7 @@ rule phold:
         1> {log.stdout} \
         2> {log.errout}
         
-        echo -e "\033[1;36m[Phantom] Phold Complete\033[0m"
+        echo -e "\033[1;36m[Phantom] COMPLETE | phold | {wildcards.genome} | Phold Complete for {wildcards.genome}\033[0m"
         """
 
 rule phold_all:
@@ -154,14 +154,14 @@ rule install_phynteny:
         outdir = subpath(output.db, parent=True),
     shell:
         """
-        echo -e "\033[1;36m[Phantom] Installing Phynteny Database...\033[0m"
+        echo -e "\033[1;36m[Phantom] START | phynteny | database | Installing Phynteny Database...\033[0m"
 
         mkdir -p {params.outdir}
         install_models \
         -o {params.outdir} \
         2> {log.errout}
         
-        echo -e "\033[1;36m[Phantom] Phynteny Database Installed\033[0m"
+        echo -e "\033[1;36m[Phantom] COMPLETE | phynteny | database | Phynteny Database Installed\033[0m"
         """
 
 rule phynteny:
@@ -182,7 +182,7 @@ rule phynteny:
         f"{ENV_DIR}/phynteny.yaml",
     shell:
         """
-        echo -e "\033[1;36m[Phantom] Starting Phynteny for {wildcards.genome}...\033[0m"
+        echo -e "\033[1;36m[Phantom] START | phynteny | {wildcards.genome} | Starting Phynteny for {wildcards.genome}...\033[0m"
 
         mkdir -p {output.outdir}
         phynteny_transformer \
@@ -193,7 +193,7 @@ rule phynteny:
         1> {log.stdout} \
         2> {log.errout}
         
-        echo -e "\033[1;36m[Phantom] Phynteny Complete\033[0m"
+        echo -e "\033[1;36m[Phantom] END | phynteny | {wildcards.genome} | Phynteny Complete for {wildcards.genome}\033[0m"
         """
 
 rule phynteny_all:

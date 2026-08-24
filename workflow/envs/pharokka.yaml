@@ -1,6 +1,6 @@
 name: pharokka
 channels:
-  - bioconda
   - conda-forge
+  - bioconda
 dependencies:
   - pharokka=1.10.1
