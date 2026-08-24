@@ -273,7 +273,7 @@ def run_program(args, snakemake_flags):
 
     logo_thread.join()  # Wait for the logo to finish printing before proceeding
 
-    print(f"[INFO] Executing command: {' '.join(cmd)}")
+    print(f"\033[1;37m[INFO] Executing command: {' '.join(cmd)}\033[0m")
 
     start_time = time.time()
     last_print_time = start_time
@@ -304,7 +304,7 @@ def main():
     try:
         run_program(args, snakemake_flags)
     except KeyboardInterrupt:
-        print("\n[INFO] Execution interrupted by user. Exiting...")
+        print("\n\033[1;37m[INFO] Execution interrupted by user. Exiting...\033[0m")
         sys.exit(1)
 
 if __name__ == "__main__":

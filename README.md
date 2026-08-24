@@ -43,11 +43,11 @@ pip install -e .
 ### Genbank
 To process a Phage genome from genbank simply run
 ```
-phantom -p {phage_name}
+phantom -i {phage_name}
 ```
 Or multiple phages using
 ```
-phantom -p {phage1_name},{phage2_name},{etc.}
+phantom -i {phage1_name},{phage2_name},{etc.}
 ```
 
 ### BYOP (Bring Your Own Phage)
@@ -55,11 +55,11 @@ To process a Phage genome that isn't in genbank or is already on your device. Fi
 
 ***DO NOT INCLUDE FILE EXTENSIONS IN YOUR COMMAND***
 ```
-phantom -p {file_name}
+phantom -i {file_name}
 ```
 Or multiple files using
 ```
-phantom -p {file1_name},{file2_name}
+phantom -i {file1_name},{file2_name}
 ```
 Or every file in the Input directory using
 ```
@@ -72,11 +72,11 @@ If you wish to run only Pharokka or Phold simple add the flag
 
 ***DO NOT INCLUDE FILE EXTENSIONS IN YOUR COMMAND***
 ```
-phantom -p {file_name} --pharokka
+phantom -i {file_name} --iharokka
 ```
 or
 ```
-phantom -p {file_name} --phold
+phantom -i {file_name} --ihold
 ```
 
 https://github.com/banesullivan/README
