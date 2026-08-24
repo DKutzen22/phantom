@@ -6,7 +6,6 @@ import time
 import threading
 import os
 from pathlib import Path
-import re
 
 __version__ = "0.1.0"
 
@@ -20,6 +19,11 @@ historical_log = log_dir / f"phantom_run_{timestamp}.log"
 log_path = log_dir / f"most_recent_phantom_run.log"
 
 def print_logo():
+    """
+    Prints the Phantom ASCII logo to the terminal.
+    Uses a threaded delay to print characters sequentially for a visual animation effect.
+    """
+
     logo = r"""
      ______  _                                 
     (_____ \| |                 _              
@@ -40,12 +44,19 @@ def print_logo():
     time.sleep(1.0)  # Pause for 1.0 seconds to allow the user to read the logo
 
 def get_minutes_seconds(duration):
+    """
+    Converts a raw duration in seconds into a tuple of minutes and seconds.
+    """
+
     total_minutes = int(duration // 60)
     total_seconds = int(duration % 60)
     return total_minutes, total_seconds
 
-# A function to add arguments to the parser
 def add_arguments(parser):
+    """
+    Configures the argparse options, flags, and help menus for the CLI wrapper.
+    """
+
     parser.add_argument(
         "-v", "--version",
         action="version",
@@ -103,8 +114,12 @@ def add_arguments(parser):
         help="Specify the executor for Snakemake. Options are 'local', 'slurm', or 'k8s'. Default is 'local'."
     )
 
-# A function that takes the input of the parser and returns which program will be run
 def program_use(args):
+    """
+    Evaluates the parsed arguments to determine which specific annotation tool 
+    or GenBank download function should be executed by the pipeline.
+    """
+
     if args.phynteny:
         return "phynteny"
     elif args.phold:
@@ -120,13 +135,52 @@ def program_use(args):
     else:
         return "phynteny"  # default program if none specified
 
-# A function that takes the phage names and returns the target output files for Snakemake
-def get_files_in_phage_name(args, program):
+def build_target_paths(args, program):
+    """
+    Constructs and returns the final Snakemake output paths based on the 
+    requested phages and the designated program.
+    """
     raw_string = ",".join(args.phage_name)  # Join the list into a single string
     phage_list = [p.strip() for p in raw_string.split(",") if p.strip()] # Splits input along commas and removes and white space
     return [f"Output/{phage}/{program}" for phage in phage_list] # Builds the output list
 
+def build_snakemake_command(args, snakemake_flags):
+    """
+    Constructs the core Snakemake command list, dynamically incorporating 
+    hardware profiles, core limits, targets, and dry-run flags.
+    """
+
+    profile_path = BASE_DIR / "workflow" / "profiles" / args.executor / "config.yaml"
+    cmd = [
+        "snakemake",
+        "-s", str(BASE_DIR / "workflow" / "Snakefile"),
+        f"--profile={profile_path}"
+    ]
+
+    if args.cores:
+        cmd.append(f"--cores={args.cores}")
+        print(f"[INFO] Using {args.cores} cores for Snakemake execution.")
+
+    if args.dry_run:
+        cmd.append("--dry-run")
+
+    if args.phage_name:
+        cmd.extend(build_target_paths(args, program_use(args)))
+    elif args.gb_fasta or args.gb_gbk:
+        print("[INFO] No phage names provided. Please specify phage names using the -i or --phage-name flag to download Genbank files.")
+        return None
+    else:
+        cmd.append(f"{program_use(args)}_all")
+
+    cmd.extend(snakemake_flags)
+    return cmd
+
 def print_to_log_and_stdout(process):
+    """
+    Streams the subprocess stdout to parse hidden telemetry hooks for UI timer displays, 
+    while routing raw Snakemake outputs seamlessly to historical log files.
+    """
+
     active_timers = {}
 
     with open(historical_log, "w") as log_file, open(log_path, "w") as recent_log_file:
@@ -162,10 +216,15 @@ def print_to_log_and_stdout(process):
                             print(f"\033[1;32m[Phantom] {message} (Completed in {min}m {sec}s)\033[0m")
                         else:
                             print(f"\033[1;32m[Phantom] {message} (Completion time unknown)\033[0m")
-            if "[Phantom]" in line:
+            elif "[Phantom]" in line:
                 print(line.strip(), flush=True)
 
 def final_print_summary(total_duration, process):
+    """
+    Evaluates the subprocess return code to print either a success message 
+    or dump the error trace buffer if the pipeline failed.
+    """
+
     min, sec = get_minutes_seconds(total_duration) # get the total duration in minutes and seconds
     if process.returncode == 0:
         print(f"\n\033[1;32m[Phantom] Pipeline finished successfully in {min}m {sec}s!\033[0m\n")
@@ -186,34 +245,14 @@ def final_print_summary(total_duration, process):
         print(f"\n\033[90m(For the full debug trace, check: {log_path})\033[0m\n")
 
 def run_program(args, snakemake_flags):
-    # Dynamically select the profile directory based on the user's flag!
-    profile_path = BASE_DIR / "workflow" / "profiles" / args.executor / "config.yaml"
+    """
+    Orchestrates the script execution flow: builds the command, initiates the logo thread, 
+    manages the subprocess environment, streams the log output, and triggers the final summary.
+    """
 
-    cmd = [
-        "snakemake",
-        "-s", str(BASE_DIR / "workflow" / "Snakefile"),
-        f"--profile={profile_path}"
-        ]
-
-    if args.cores:
-        cmd.append(f"--cores={args.cores}")
-        print(f"[INFO] Using {args.cores} cores for Snakemake execution.")
-
-    # Add the dry-run flag if specified, made to explicitly show user the dry-run flag exists
-    if args.dry_run:
-        cmd.append("--dry-run")
-
-    # adds phage names if -i or --phage-name flag is added
-    if args.phage_name:
-        cmd.extend(get_files_in_phage_name(args, program_use(args)))
-    elif args.gb_fasta or args.gb_gbk:
-        print("[INFO] No phage names provided. Please specify phage names using the -i or --phage-name flag to download Genbank files.")
-        return 3
-    else:
-        cmd.append(f"{program_use(args)}_all")
-
-    # allow snakemake flags to be used
-    cmd.extend(snakemake_flags)
+    cmd = build_snakemake_command(args, snakemake_flags)
+    if not cmd:
+        sys.exit(3)
 
     # Start the logo printing in a separate thread
     logo_thread = threading.Thread(target=print_logo)
@@ -224,7 +263,7 @@ def run_program(args, snakemake_flags):
     custom_env["PYTHONUNBUFFERED"] = "1"  # Ensure Python output is unbuffered
 
     process = subprocess.Popen(
-        cmd, 
+    cmd, 
         stdout=subprocess.PIPE, 
         stderr=subprocess.STDOUT,
         text=True,
@@ -248,6 +287,10 @@ def run_program(args, snakemake_flags):
     sys.exit(process.returncode)
 
 def main():
+    """
+    The primary entry point of the wrapper. Validates system dependencies, 
+    initializes the CLI parser, and safely traps keyboard interrupts.
+    """
     if not shutil.which("snakemake"):
         print("Error: 'snakemake' executable not found. Please activate the correct Conda environment.", file=sys.stderr)
         sys.exit(1)
