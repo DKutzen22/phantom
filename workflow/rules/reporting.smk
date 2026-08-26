@@ -1,8 +1,3 @@
-INPUT_DIR = config["directories"]["input"]
-OUTPUT_DIR = config["directories"]["output"]
-LOG_DIR = config["directories"]["logs"]
-ENV_DIR = config["directories"]["environments"]
-
 rule render_annotation_report:
     input:
         pharokka_tsv = rules.pharokka.output.tsv,

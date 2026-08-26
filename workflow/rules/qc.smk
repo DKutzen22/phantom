@@ -1,8 +1,3 @@
-INPUT_DIR = config["directories"]["input"]
-OUTPUT_DIR = config["directories"]["output"]
-LOG_DIR = config["directories"]["logs"]
-ENV_DIR = config["directories"]["environments"]
-
 rule seqkit:
     input:
         genome = f"{INPUT_DIR}/{{genome}}.fasta",
@@ -14,12 +9,15 @@ rule seqkit:
     conda:
         f"{ENV_DIR}/seqkit.yaml",
     shell:
+        HOOK_START +
         """
+        echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
         mkdir -p {output.outdir}
         seqkit stats --tabular --all {input.genome} \
         1> {output.file} \
         2> {log.errout}
-        """
+        """ +
+        HOOK_COMPLETE
 
 rule install_checkv:
     output:
