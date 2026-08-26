@@ -5,6 +5,7 @@ configfile: "workflow/config.yaml"
 include: "rules/retrieval.smk"
 include: "rules/annotation.smk"
 include: "rules/safety.smk"
+include: "rules/qc.smk"
 
 GENOMES = glob_wildcards("Input/{genome}.fasta").genome
 
