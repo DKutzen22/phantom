@@ -1,0 +1,81 @@
+---
+title: "Bacteriophage Annotation Report"
+subtitle: "Comprehensive Genome Annotation & Therapeutic Safety Assessment"
+format:
+  html:
+    theme: cosmo
+    highlight-style: github
+    toc: true
+    toc-depth: 2
+    toc-title: "Contents"
+    number-sections: true
+    anchor-sections: true
+    code-fold: true
+    code-summary: "Click to show/hide code"
+    embed-resources: true
+    grid:
+      margin-width: 350px
+  pdf: default
+execute:
+  echo: false
+  warning: false
+  message: false
+reference-location: margin
+citation-location: margin
+---
+
+1. Executive Summary & Genome Metrics
+A high-level overview for a quick snapshot of the organism and assembly quality.
+
+Key Identification: Phage name, sample ID, host bacterium, and isolate source.
+
+Genome Characteristics: Length (bp), GC content (%), total predicted coding sequences (CDS), tRNA/tmRNA count, and coding density.
+
+2. Safety & Therapeutic QC (Top Priority)
+Before analyzing functional biology, you must rule out critical safety risks.
+
+Lysogeny & Temperate Markers: Screening for integrases, transposases, recombinases, or excisionases (to confirm the phage is strictly lytic).
+
+Antimicrobial Resistance (AMR) Genes: Homology screens against CARD, ResFinder, or Pharokka outputs to confirm no transferred resistance markers.
+
+Virulence Factors & Toxins: Screens against VFDB or toxin databases.
+
+3. Functional Proteome Breakdown
+A bird's-eye view of how the phage's genes are distributed across functional modules.
+
+Functional Categories: Categorizing CDS into standard phage modules:
+
+DNA/RNA Replication & Metabolism (e.g., DNA polymerase, helicase, primase)
+
+Transcription & Regulation (e.g., RNA polymerase, promoters, repressors)
+
+Structural & Packaging (e.g., major capsid, tail fibers, portal protein, terminase)
+
+Lysis Engine (e.g., endolysin, holin, pinholin, spanins)
+
+Morons / Auxiliary Metabolic Genes (AMGs)
+
+Visual Distributions: High-level summary charts showing known vs. unknown function ratios.
+
+4. Method Agreement & Consensus (Multi-Tool Comparison)
+Since you are leveraging Pharokka, Phold, and Phynteny, this section evaluates where tools agree or resolve ambiguity.
+
+Confidence Scoring / Consensus: Highlighting CDS where Phold (structural/embeddings) or Phynteny (gene neighborhood) rescued a "hypothetical protein" label from Pharokka.
+
+Synteny Map / Genomic Architecture: Visual map of gene clusters (e.g., using gggenes or clinker) showing functional cassette alignment.
+
+5. Manual Review & Unknowns ("Dark Matter")
+Hypothetical Protein Count: Explicit quantification of unannotated CDS (phage "dark matter").
+
+Flagged CDS for Inspection: A filtered table listing edge cases—such as novel tail fibers (receptor binding proteins), orphan endonucleases, or conflicting tool calls—that require manual blast/HHpred verification.
+
+# Recommended Report Structure
+
+Section                          | Primary Goal                               | Key Visuals / Output                                  |
+|--------------------------------|--------------------------------------------|----------------------------------------|
+| 1. Executive Summary           | Quick status check                         | Summary table of assembly metrics                        |
+| 2. Safety & Lysogeny Screening | Confirm lytic & non-toxic status           | Clear / Flagged status badges, AMR/Toxin list           |
+| 3. Proteome Overview           | Map core functional machinery              | Bar/pie chart of functional categories                   |
+| 4. Multi-Tool Consensus        | High-confidence function calls             | Concordance table comparing Pharokka vs Phold vs Phynteny |
+| 5. Genomic Map & Synteny       | Visualize gene layout & modules            | Linear genome map with colored functional blocks          |
+| 6. Flagged CDS for Review      | Highlight targets for manual inspection.   | Filtered table of low-confidence or high-interest genes   |
