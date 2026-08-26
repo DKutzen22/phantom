@@ -18,7 +18,7 @@ rule seqkit:
         """ +
         JOB_COMPLETE
 
-rule install_checkv:
+rule checkv_database:
     output:
         db = directory(config["database"]["checkv"]),
     log:
@@ -40,7 +40,7 @@ rule install_checkv:
 rule checkv:
     input:
         genome = f"{INPUT_DIR}/{{genome}}.fasta",
-        db = rules.install_checkv.output.db,
+        db = rules.checkv_database.output.db,
         genomes_tsv = f"{OUTPUT_DIR}/{{genome}}/checkv/complete_genomes.tsv",
         comp_tsv = f"{OUTPUT_DIR}/{{genome}}/checkv/completeness.tsv",
         cont_tsv = f"{OUTPUT_DIR}/{{genome}}/checkv/contamination.tsv",

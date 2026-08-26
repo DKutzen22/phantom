@@ -1,4 +1,4 @@
-rule install_pharokka:
+rule pharokka_database:
     output:
         db = directory(config["database"]["pharokka"]),
     log:
@@ -18,7 +18,7 @@ rule install_pharokka:
 rule pharokka:
     input:
         genome = f"{INPUT_DIR}/{{genome}}.fasta",
-        db = rules.install_pharokka.output.db,
+        db = rules.pharokka_database.output.db,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/pharokka"),
         pht_faa = f"{OUTPUT_DIR}/{{genome}}/pharokka/phanotate.faa",
@@ -66,7 +66,7 @@ rule pharokka_all:
     input:
         expand(f"{OUTPUT_DIR}/{{genome}}/pharokka", genome=GENOMES),
 
-rule install_phold:
+rule phold_database:
     output:
         db = directory(config["database"]["phold"]),
     log:
@@ -86,7 +86,7 @@ rule install_phold:
 rule phold:
     input:
         gbk = rules.pharokka.output.gbk,
-        db = rules.install_phold.output.db,
+        db = rules.phold_database.output.db,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phold"),
         struct = f"{OUTPUT_DIR}/{{genome}}/phold/phold_3di.fasta",
@@ -123,7 +123,7 @@ rule phold_all:
     input:
         expand(f"{OUTPUT_DIR}/{{genome}}/phold", genome=GENOMES),
 
-rule install_phynteny:
+rule phynteny_database:
     output:
         db = directory(config["database"]["phynteny"]),
     log:
@@ -145,7 +145,7 @@ rule install_phynteny:
 rule phynteny:
     input:
         gbk = rules.phold.output.gbk,
-        db = rules.install_phynteny.output.db,
+        db = rules.phynteny_database.output.db,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phynteny"),
         fasta = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.fasta",

@@ -4,8 +4,8 @@ configfile: "workflow/config.yaml"
 
 JOB_START = 'echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."\n'
 JOB_COMPLETE = '\n echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"'
-INSTALL_START = 'echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule} Database..."\n'
-INSTALL_COMPLETE = '\n echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Database Installed"'
+INSTALL_START = 'echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."\n'
+INSTALL_COMPLETE = '\n echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"'
 INPUT_DIR = config["directories"]["input"]
 OUTPUT_DIR = config["directories"]["output"]
 LOG_DIR = config["directories"]["logs"]
