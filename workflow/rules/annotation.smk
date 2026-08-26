@@ -48,7 +48,7 @@ rule pharokka:
     conda:
         f"{ENV_DIR}/pharokka.yaml",
     shell:
-        HOOK_START +
+        JOB_START +
         """
         mkdir -p {output.outdir}
         pharokka run \
@@ -60,7 +60,7 @@ rule pharokka:
         1> {log.stdout} \
         2> {log.errout}  
         """ +
-        HOOK_COMPLETE
+        JOB_COMPLETE
 
 rule pharokka_all:
     input:
@@ -104,7 +104,7 @@ rule phold:
     conda:
         f"{ENV_DIR}/phold.yaml",
     shell:
-        HOOK_START +
+        JOB_START +
         """
         mkdir -p {output.outdir}
         phold run \
@@ -117,7 +117,7 @@ rule phold:
         1> {log.stdout} \
         2> {log.errout}
         """ +
-        HOOK_COMPLETE
+        JOB_COMPLETE
 
 rule phold_all:
     input:
@@ -159,7 +159,7 @@ rule phynteny:
     conda:
         f"{ENV_DIR}/phynteny.yaml",
     shell:
-        HOOK_START +
+        JOB_START +
         """
         mkdir -p {output.outdir}
         phynteny_transformer \
@@ -170,7 +170,7 @@ rule phynteny:
         1> {log.stdout} \
         2> {log.errout}
         """ +
-        HOOK_COMPLETE
+        JOB_COMPLETE
 
 rule phynteny_all:
     input:
