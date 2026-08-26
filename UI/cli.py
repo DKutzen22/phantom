@@ -6,8 +6,12 @@ import time
 import threading
 import os
 from pathlib import Path
+from importlib.metadata import version, PackageNotFoundError
 
-__version__ = "0.1.0"
+try:
+    __version__ = version("phantom")
+except PackageNotFoundError:
+    __version__ = "dev"
 
 timestamp = time.strftime("%Y-%m-%d_%H:%M:%S")
 
