@@ -1,8 +1,3 @@
-INPUT_DIR = config["directories"]["input"]
-OUTPUT_DIR = config["directories"]["output"]
-LOG_DIR = config["directories"]["logs"]
-ENV_DIR = config["directories"]["environments"]
-
 rule bacphlip:
     input:
         genome = f"{INPUT_DIR}/{{genome}}.fasta",
