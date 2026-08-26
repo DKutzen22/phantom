@@ -7,8 +7,6 @@ GENOMES = glob_wildcards("Input/{genome}.fasta").genome
 rule install_pharokka:
     output:
         db = directory(config["database"]["pharokka"]),
-    threads:
-        config["threads"]["pharokka"],
     log:
         errout = f"{LOG_DIR}/pharokka/install_databases.log",
     conda:
@@ -81,8 +79,6 @@ rule pharokka_all:
 rule install_phold:
     output:
         db = directory(config["database"]["phold"]),
-    threads:
-        config["threads"]["phold"],
     log:
         errout = f"{LOG_DIR}/phold/install_databases.log",
     conda:
@@ -144,8 +140,6 @@ rule phold_all:
 rule install_phynteny:
     output:
         db = directory(config["database"]["phynteny"]),
-    threads:
-        config["threads"]["phynteny"],
     log:
         errout = f"{LOG_DIR}/phynteny/install_databases.log",
     conda:
