@@ -15,7 +15,7 @@ rule install_pharokka:
         f"{ENV_DIR}/pharokka.yaml",
     shell:
         """
-        echo -e "[Phantom-Hook] START | pharokka | database | Installing Pharokka Database..."
+        echo -e "[Phantom-Hook] START | pharokka | database | Installing Pharokka Database..."4
 
         mkdir -p {output.db}
         pharokka install \
