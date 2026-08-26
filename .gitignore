@@ -44,3 +44,7 @@ cache
 
 # Package Metadata
 phantom.egg-info/
+
+# Reports
+workflow/reports/*.html
+
