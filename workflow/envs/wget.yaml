@@ -1,0 +1,6 @@
+name: wget
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - wget
