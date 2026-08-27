@@ -151,7 +151,6 @@ rule phynteny:
         fasta = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.fasta",
         gbk = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.gbk",
         tsv = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.tsv",
-        temp_txt = "skipped_genomes.txt",
         final_txt = f"{OUTPUT_DIR}/{{genome}}/phynteny/skipped_genomes.txt",
     threads:
         config["threads"]["phynteny"],
@@ -172,7 +171,7 @@ rule phynteny:
         1> {log.stdout} \
         2> {log.errout}
 
-        mv {output.temp_txt} {output.final_txt}
+        mv "skipped_genomes.txt" {output.final_txt}
         """ +
         JOB_COMPLETE
 
