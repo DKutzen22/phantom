@@ -75,7 +75,50 @@ rule checkv:
         echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
         """
 
+rule viral_verify_database:
+    output:
+        db = config["database"]["viral_verify"],
+    log:
+        errout = f"{LOG_DIR}/viral_verify/install_databases.log",
+    conda:
+        f"{ENV_DIR}/wget.yaml",
+    params:
+        outdir = subpath(output.db, parent=True),
+        url = "https://ndownloader.figshare.com/files/17904323"
+    shell:
+        """
+        mkdir -p {params.outdir}
+        wget \
+        -O {output.db} \
+        -P {params.outdir} \
+        --tries=3 \
+        --no-clobber \
+        {params.url} \
+        2> {log.errout}
+        """
+
 rule viral_verify:
+    input:
+        genome = f"{INPUT_DIR}/{{genome}}.fasta",
+        db = rules.viral_verify_database.output.db,
+    output:
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/viral_verify"),
+    threads:
+        config["threads"]["viral_verify"],
+    log:
+        errout = f"{LOG_DIR}/viral_verify/{{genome}}.log",
+    conda:
+        f"{ENV_DIR}/viral_verify.yaml",
+    shell:
+        """
+        mkdir -p {output.outdir}
+        viralverify \
+        -f {input.genome} \
+        -o {output.outdir} \
+        --hmm {input.db} \
+        -t {threads} \
+        2> {log.errout}
+        """
 
 rule vibrant:
 

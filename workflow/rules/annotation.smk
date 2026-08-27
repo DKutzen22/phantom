@@ -161,6 +161,7 @@ rule phynteny:
         fasta = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.fasta",
         gbk = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.gbk",
         tsv = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.tsv",
+        final_txt = f"{OUTPUT_DIR}/{{genome}}/phynteny/skipped_genomes.txt",
     threads:
         config["threads"]["phynteny"],
     log:
