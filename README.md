@@ -50,6 +50,17 @@ Or multiple phages using
 phantom -i {phage1_name},{phage2_name},{etc.}
 ```
 
+If you wish only to download a file from genbank and not run it yet run
+```
+phantom -i {phage_name} --gb-fasta
+```
+For a fasta file or 
+```
+phantom -f {phage_name} --gb-gbk
+```
+for a gbk file
+These commands will download the file to your Input file to later be processed
+
 ### BYOP (Bring Your Own Phage)
 To process a Phage genome that isn't in genbank or is already on your device. First ensure that the file is in your Input directory and then run
 
@@ -72,11 +83,15 @@ If you wish to run only Pharokka or Phold simple add the flag
 
 ***DO NOT INCLUDE FILE EXTENSIONS IN YOUR COMMAND***
 ```
-phantom -i {file_name} --iharokka
+phantom -i {file_name} --pharokka
 ```
 or
 ```
-phantom -i {file_name} --ihold
+phantom -i {file_name} --phold
+```
+or
+```
+phantom -i {file_name} --phynteny
 ```
 
 https://github.com/banesullivan/README

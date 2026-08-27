@@ -12,7 +12,7 @@ rule get_fasta_from_genbank:
         format = "fasta"
     shell:
         """
-        echo -e "\033[1;36m[Phantom] Starting GenBank (fasta) Download for {wildcards.genome}...\033[0m"
+        echo -e "[Phantom-Hook] START | {rule} | genbank | Downloading {wildcards.genome}..."
 
         export EMAIL="{params.email}" \
         export NCBI_API_KEY="{params.api_key}" \
@@ -25,7 +25,7 @@ rule get_fasta_from_genbank:
                 > {output.fasta} \
                 2> {log.errout}
 
-        echo -e "\033[1;36m[Phantom] GenBank (fasta) Download Finished for {wildcards.genome}...\033[0m"
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | genbank | {wildcards.genome} Downloaded"
         """
 
 rule get_gbk_from_genbank:
@@ -42,7 +42,7 @@ rule get_gbk_from_genbank:
         format = "gb"
     shell:
         """
-        echo -e "\033[1;36m[Phantom] Starting GenBank (gbk) Download for {wildcards.genome}...\033[0m"
+        echo -e "[Phantom-Hook] START | {rule} | genbank | Downloading {wildcards.genome}..."
 
         export EMAIL="{params.email}" \
         export NCBI_API_KEY="{params.api_key}" \
@@ -53,5 +53,5 @@ rule get_gbk_from_genbank:
                 > {output.gbk} \
                 2> {log.errout}
 
-        echo -e "\033[1;36m[Phantom] GenBank (gbk) Download Finished for {wildcards.genome}...\033[0m"
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | genbank | {wildcards.genome} Downloaded"
         """
