@@ -6,14 +6,16 @@ rule pharokka_database:
     conda:
         f"{ENV_DIR}/pharokka.yaml",
     shell:
-        INSTALL_START +
         """
+        echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
+
         mkdir -p {output.db}
         pharokka install \
         -o {output.db} \
         2> {log.errout}
-        """ +
-        INSTALL_COMPLETE
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
+        """
 
 rule pharokka:
     input:
@@ -48,8 +50,9 @@ rule pharokka:
     conda:
         f"{ENV_DIR}/pharokka.yaml",
     shell:
-        JOB_START +
         """
+        echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
+
         mkdir -p {output.outdir}
         pharokka run \
         -i {input.genome} \
@@ -58,9 +61,10 @@ rule pharokka:
         -d {input.db} \
         -t {threads} \
         1> {log.stdout} \
-        2> {log.errout}  
-        """ +
-        JOB_COMPLETE
+        2> {log.errout} 
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        """
 
 rule pharokka_all:
     input:
@@ -74,14 +78,16 @@ rule phold_database:
     conda:
         f"{ENV_DIR}/phold.yaml",
     shell:
-        INSTALL_START +
         """
+        echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
+
         mkdir -p {output.db}
         phold install \
         -d {output.db} \
         2> {log.errout} 
-        """ +
-        INSTALL_COMPLETE
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
+        """
 
 rule phold:
     input:
@@ -104,8 +110,9 @@ rule phold:
     conda:
         f"{ENV_DIR}/phold.yaml",
     shell:
-        JOB_START +
         """
+        echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
+
         mkdir -p {output.outdir}
         phold run \
         -i {input.gbk} \
@@ -116,8 +123,9 @@ rule phold:
         --cpu \
         1> {log.stdout} \
         2> {log.errout}
-        """ +
-        JOB_COMPLETE
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        """
 
 rule phold_all:
     input:
@@ -133,18 +141,20 @@ rule phynteny_database:
     params:
         outdir = subpath(output.db, parent=True),
     shell:
-        INSTALL_START +
         """
+        echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
+
         mkdir -p {params.outdir}
         install_models \
         -o {params.outdir} \
         2> {log.errout}
-        """ +
-        INSTALL_COMPLETE
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
+        """
 
 rule phynteny:
     input:
-        gbk = rules.phold.output.gbk,
+        gbk = rules.pharokka.output.gbk,
         db = rules.phynteny_database.output.db,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phynteny"),
@@ -160,8 +170,9 @@ rule phynteny:
     conda:
         f"{ENV_DIR}/phynteny.yaml",
     shell:
-        JOB_START +
         """
+        echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
+
         mkdir -p {output.outdir}
         phynteny_transformer \
         {input.gbk} \
@@ -171,10 +182,16 @@ rule phynteny:
         1> {log.stdout} \
         2> {log.errout}
 
-        mv "skipped_genomes.txt" {output.final_txt}
-        """ +
-        JOB_COMPLETE
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        """
 
 rule phynteny_all:
     input:
         expand(f"{OUTPUT_DIR}/{{genome}}/phynteny", genome=GENOMES)
+
+rule phold_phynteny:
+    input:
+        expand("Output/{{genome}}/phynteny"),
+        expand("Output/{{genome}}/phold")
+    output:
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phold_phynteny")

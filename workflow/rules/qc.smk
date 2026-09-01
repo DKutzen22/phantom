@@ -9,14 +9,16 @@ rule seqkit:
     conda:
         f"{ENV_DIR}/seqkit.yaml",
     shell:
-        JOB_START +
         """
+        echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
+
         mkdir -p {output.outdir}
         seqkit stats --tabular --all {input.genome} \
         1> {output.file} \
         2> {log.errout}
-        """ +
-        JOB_COMPLETE
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        """
 
 rule checkv_database:
     output:
@@ -28,14 +30,16 @@ rule checkv_database:
     params:
         outdir = subpath(output.db, parent=True),
     shell:
-        INSTALL_START +
         """
+        echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
+
         mkdir -p {params.outdir}
         checkv download_database \
         {params.outdir} \
         2> {log.errout}
-        """ +
-        INSTALL_COMPLETE
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
+        """
 
 rule checkv:
     input:
@@ -57,19 +61,19 @@ rule checkv:
     conda:
         f"{ENV_DIR}/checkv.yaml",
     shell:
-        JOB_START +
         """
+        echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
+
         export CHECKVDB="{input.db}"
 
         mkdir -p {output.outdir}
         checkv end_to_end \
         {input.genome} \
         {output.outdir} \
-        -t {threads} \
-        1> {log.stdout} \
-        2> {log.errout}
-        """ +
-        JOB_COMPLETE
+        -t {threads}
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        """
 
 rule viral_verify_database:
     output:

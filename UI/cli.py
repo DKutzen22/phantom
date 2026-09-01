@@ -137,7 +137,7 @@ def program_use(args):
     elif args.gb_gbk:
         return "genbank_gbk"
     else:
-        return "phynteny"  # default program if none specified
+        return "phold_phynteny"  # default program if none specified
 
 def build_target_paths(args, program):
     """
@@ -199,6 +199,8 @@ def print_to_log_and_stdout(process):
             # 2. Filter the screen: Only print lines that contain your custom tag
             if "[Phantom-Hook]" in line:
                 clean_line = line.strip()
+                to_delete, found, rest = line.partition("[Phantom-Hook]")
+                line = found + rest
 
                 parts = [p.strip() for p in clean_line.split("|")]
 
@@ -209,6 +211,8 @@ def print_to_log_and_stdout(process):
                     message = parts[3].strip()
 
                     timer_key = f"{tool}_{target}"
+
+                    message = message.strip().replace("_", " ").title() # Strips white space, replaces underscore with a space and capitalizes the first letter of every word
 
                     if action == "START":
                         active_timers[timer_key] = time.time()
