@@ -1,0 +1,25 @@
+---
+title: "Bacteriophage Annotation Report"
+subtitle: "Comprehensive Genome Annotation & Therapeutic Safety Assessment"
+format:
+  html:
+    theme: cosmo
+    highlight-style: github
+    toc: true
+    toc-depth: 2
+    toc-title: "Contents"
+    number-sections: true
+    anchor-sections: true
+    code-fold: true
+    code-summary: "Click to show/hide code"
+    embed-resources: true
+    grid:
+      margin-width: 350px
+  pdf: default
+execute:
+  echo: false
+  warning: false
+  message: false
+reference-location: margin
+citation-location: margin
+---
