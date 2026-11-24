@@ -1,0 +1,28 @@
+threads:
+  pharokka: 2
+  phold: 2
+  phynteny: 2
+  defense_finder: 2
+  checkv: 2
+  viral_verify: 2
+
+directories:
+  input: "Input"
+  output: "Output"
+  logs: "workflow/logs"
+  environments: "../envs"
+  
+database:
+  pharokka: "workflow/databases/pharokka"
+  phold: "workflow/databases/phold"
+  phynteny: "workflow/databases/phynteny/models"
+  defense_finder: "workflow/databases/defense_finder"
+  checkv: "workflow/databases/checkv/checkv-db-v1.5"
+  viral_verify: "workflow/databases/viral_verify/nbc_hmms.hmm.gz"
+
+ncbi:
+  email: "daltonkkutzen@gmail.com"
+  api_key: ""
+
+
+

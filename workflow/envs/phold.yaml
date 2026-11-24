@@ -1,0 +1,6 @@
+name: phold
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - phold=1.3.0

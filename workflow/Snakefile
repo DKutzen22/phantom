@@ -1,0 +1,19 @@
+from snakemake.io import glob_wildcards
+
+configfile: "workflow/config.yaml"
+
+INPUT_DIR = config["directories"]["input"]
+OUTPUT_DIR = config["directories"]["output"]
+LOG_DIR = config["directories"]["logs"]
+ENV_DIR = config["directories"]["environments"]
+GENOMES = glob_wildcards("Input/{genome}.fasta").genome
+
+include: "rules/retrieval.smk"
+include: "rules/annotation.smk"
+include: "rules/safety.smk"
+include: "rules/qc.smk"
+
+rule all:
+    input:
+        expand("Output/{genome}/phynteny", genome=GENOMES),
+        expand("Output/{genome}/phold", genome=GENOMES)

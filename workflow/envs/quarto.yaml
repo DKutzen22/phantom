@@ -1,0 +1,9 @@
+name: quarto
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - quarto
+  - jupyter
+  - matplotlib
+  - pandas

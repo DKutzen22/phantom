@@ -1,0 +1,8 @@
+name: bacphlip
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bacphlip=0.9.6
+  - hmmer>=3.2.1
+  - numpy<1.24

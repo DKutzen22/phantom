@@ -1,0 +1,197 @@
+rule pharokka_database:
+    output:
+        db = directory(config["database"]["pharokka"]),
+    log:
+        errout = f"{LOG_DIR}/pharokka/install_databases.log",
+    conda:
+        f"{ENV_DIR}/pharokka.yaml",
+    shell:
+        """
+        echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
+
+        mkdir -p {output.db}
+        pharokka install \
+        -o {output.db} \
+        2> {log.errout}
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
+        """
+
+rule pharokka:
+    input:
+        genome = f"{INPUT_DIR}/{{genome}}.fasta",
+        db = rules.pharokka_database.output.db,
+    output:
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/pharokka"),
+        pht_faa = f"{OUTPUT_DIR}/{{genome}}/pharokka/phanotate.faa",
+        pht_ffn = f"{OUTPUT_DIR}/{{genome}}/pharokka/phanotate.ffn",
+        agn_gff = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_aragorn.gff",
+        agn_txt = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_aragorn.txt",
+        tsv = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_cds_final_merged_output.tsv",
+        cds_tsv = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_cds_functions.tsv",
+        seq_info_tsv = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_length_gc_cds_density.tsv",
+        mcd_txt = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_minced_spacers.txt",
+        mcd_gff = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_minced.gff",
+        mash_tsv = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_top_hits_mash_inphared.tsv",
+        gbk = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka.gbk",
+        gff = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka.gff",
+        tbl = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka.tbl",
+        terL_faa = f"{OUTPUT_DIR}/{{genome}}/pharokka/terL.faa",
+        terL_ffn = f"{OUTPUT_DIR}/{{genome}}/pharokka/terL.ffn",
+        card_tsv = f"{OUTPUT_DIR}/{{genome}}/pharokka/top_hits_card.tsv",
+        vfdb_tsv = f"{OUTPUT_DIR}/{{genome}}/pharokka/top_hits_vfdb.tsv",
+        trna_gff = f"{OUTPUT_DIR}/{{genome}}/pharokka/trnascan_out.gff",
+        trna_sec = f"{OUTPUT_DIR}/{{genome}}/pharokka/trnascan_out.sec",
+    threads:
+        config["threads"]["pharokka"],
+    log:
+        stdout = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka.log",
+        errout = f"{LOG_DIR}/pharokka/{{genome}}.log",
+    conda:
+        f"{ENV_DIR}/pharokka.yaml",
+    shell:
+        """
+        echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
+
+        mkdir -p {output.outdir}
+        pharokka run \
+        -i {input.genome} \
+        -o {output.outdir} \
+        -f \
+        -d {input.db} \
+        -t {threads} \
+        1> {log.stdout} \
+        2> {log.errout} 
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        """
+
+rule pharokka_all:
+    input:
+        expand(f"{OUTPUT_DIR}/{{genome}}/pharokka", genome=GENOMES),
+
+rule phold_database:
+    output:
+        db = directory(config["database"]["phold"]),
+    log:
+        errout = f"{LOG_DIR}/phold/install_databases.log",
+    conda:
+        f"{ENV_DIR}/phold.yaml",
+    shell:
+        """
+        echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
+
+        mkdir -p {output.db}
+        phold install \
+        -d {output.db} \
+        2> {log.errout} 
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
+        """
+
+rule phold:
+    input:
+        gbk = rules.pharokka.output.gbk,
+        db = rules.phold_database.output.db,
+    output:
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phold"),
+        struct = f"{OUTPUT_DIR}/{{genome}}/phold/phold_3di.fasta",
+        aa = f"{OUTPUT_DIR}/{{genome}}/phold/phold_aa.fasta",
+        all_cds = f"{OUTPUT_DIR}/{{genome}}/phold/phold_all_cds_functions.tsv",
+        per_cds = f"{OUTPUT_DIR}/{{genome}}/phold/phold_per_cds_predictions.tsv",
+        struct_all_prob = f"{OUTPUT_DIR}/{{genome}}/phold/phold_prostT5_3di_all_probabilities.json",
+        struct_mean_prob = f"{OUTPUT_DIR}/{{genome}}/phold/phold_prostT5_3di_mean_probabilities.csv",
+        gbk = f"{OUTPUT_DIR}/{{genome}}/phold/phold.gbk",
+    threads:
+        config["threads"]["phold"],
+    log:
+        stdout = f"{OUTPUT_DIR}/{{genome}}/phold/phold.log",
+        errout = f"{LOG_DIR}/phold/{{genome}}.log",
+    conda:
+        f"{ENV_DIR}/phold.yaml",
+    shell:
+        """
+        echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
+
+        mkdir -p {output.outdir}
+        phold run \
+        -i {input.gbk} \
+        -o {output.outdir} \
+        -t {threads} \
+        -d {input.db} \
+        -f \
+        --cpu \
+        1> {log.stdout} \
+        2> {log.errout}
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        """
+
+rule phold_all:
+    input:
+        expand(f"{OUTPUT_DIR}/{{genome}}/phold", genome=GENOMES),
+
+rule phynteny_database:
+    output:
+        db = directory(config["database"]["phynteny"]),
+    log:
+        errout = f"{LOG_DIR}/phynteny/install_databases.log",
+    conda:
+        f"{ENV_DIR}/phynteny.yaml",
+    params:
+        outdir = subpath(output.db, parent=True),
+    shell:
+        """
+        echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
+
+        mkdir -p {params.outdir}
+        install_models \
+        -o {params.outdir} \
+        2> {log.errout}
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
+        """
+
+rule phynteny:
+    input:
+        gbk = rules.pharokka.output.gbk,
+        db = rules.phynteny_database.output.db,
+    output:
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phynteny"),
+        fasta = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.fasta",
+        gbk = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.gbk",
+        tsv = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.tsv",
+        final_txt = f"{OUTPUT_DIR}/{{genome}}/phynteny/skipped_genomes.txt",
+    threads:
+        config["threads"]["phynteny"],
+    log:
+        stdout = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.log",
+        errout = f"{LOG_DIR}/phynteny/{{genome}}.log",
+    conda:
+        f"{ENV_DIR}/phynteny.yaml",
+    shell:
+        """
+        echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
+
+        mkdir -p {output.outdir}
+        phynteny_transformer \
+        {input.gbk} \
+        -o {output.outdir} \
+        -m {input.db} \
+        -f \
+        1> {log.stdout} \
+        2> {log.errout}
+
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        """
+
+rule phynteny_all:
+    input:
+        expand(f"{OUTPUT_DIR}/{{genome}}/phynteny", genome=GENOMES)
+
+rule phold_phynteny:
+    input:
+        expand("Output/{{genome}}/phynteny"),
+        expand("Output/{{genome}}/phold")
+    output:
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phold_phynteny")

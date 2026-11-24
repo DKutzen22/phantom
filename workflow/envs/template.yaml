@@ -1,0 +1,6 @@
+name: #name
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - #dependencies
