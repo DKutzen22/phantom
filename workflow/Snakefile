@@ -1,19 +1,50 @@
+"""
+PHANTOM Snakemake Workflow Entrypoint.
+
+Resolves input/output/log/environment directories from config, enforces strict
+alphanumeric+separator wildcard constraints, discovers phage FASTA samples,
+includes domain rule modules, and defines default pipeline targets (`rule all`).
+"""
+import os
+from pathlib import Path
 from snakemake.io import glob_wildcards
 
+# Default fallback config if not supplied via --configfile
 configfile: "workflow/config.yaml"
 
-INPUT_DIR = config["directories"]["input"]
-OUTPUT_DIR = config["directories"]["output"]
-LOG_DIR = config["directories"]["logs"]
-ENV_DIR = config["directories"]["environments"]
-GENOMES = glob_wildcards("Input/{genome}.fasta").genome
+# Safe resolution of input/output roots
+INPUT_DIR = Path(config.get("directories", {}).get("input_dir", config.get("directories", {}).get("input", "Input"))).resolve()
+OUTPUT_DIR = Path(config.get("directories", {}).get("output_dir", config.get("directories", {}).get("output", "Output"))).resolve()
+LOG_DIR = Path(config.get("directories", {}).get("logs_dir", config.get("directories", {}).get("logs", "workflow/logs"))).resolve()
+ENV_DIR = Path(config.get("directories", {}).get("environments_dir", config.get("directories", {}).get("environments", "workflow/envs"))).resolve()
 
-include: "rules/retrieval.smk"
+# Strict global wildcard constraints: isolate IDs must never contain slashes or path separators
+wildcard_constraints:
+    genome=r"[a-zA-Z0-9_\.\-]+",
+    sample=r"[a-zA-Z0-9_\.\-]+"
+
+# Sample discovery: check explicit sample_ids in config, or discover from INPUT_DIR
+if "sample_ids" in config and config["sample_ids"]:
+    GENOMES = config["sample_ids"]
+else:
+    GENOMES = glob_wildcards(str(INPUT_DIR / "{genome}.fasta")).genome
+    if not GENOMES:
+        GENOMES = glob_wildcards(str(INPUT_DIR / "{genome}.fa")).genome
+
+# Include modular rule definitions for each pipeline stage
 include: "rules/annotation.smk"
 include: "rules/safety.smk"
 include: "rules/qc.smk"
+include: "rules/reporting.smk"
+include: "rules/bundle.smk"
+
+# Primary per-sample target is the Pharos manifest; optionally append GeneMarkS GFF3 when enabled
+ALL_TARGETS = expand(str(OUTPUT_DIR / "{genome}" / "pharos_manifest.json"), genome=GENOMES)
+if config.get("settings", {}).get("genemarks", {}).get("enabled", False):
+    ALL_TARGETS.extend(
+        expand(str(OUTPUT_DIR / "{genome}" / "genemarks" / "genemarks.gff"), genome=GENOMES)
+    )
 
 rule all:
     input:
-        expand("Output/{genome}/phynteny", genome=GENOMES),
-        expand("Output/{genome}/phold", genome=GENOMES)
+        ALL_TARGETS

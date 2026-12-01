@@ -1,7 +1,12 @@
+"""
+HTML report generation rules using Quarto.
+"""
+
+# Render a per-sample HTML annotation summary from Pharokka, Phold, and Phynteny TSV outputs
 rule render_annotation_report:
     input:
         pharokka_tsv = rules.pharokka.output.tsv,
-        phold_tsv = rules.phold.output.tsv,
+        phold_tsv = rules.phold.output.per_cds,
         phynteny_tsv = rules.phynteny.output.tsv,
         qmd = "workflow/reports/phage_annotation.qmd",
     output:
@@ -19,8 +24,8 @@ rule render_annotation_report:
           --to html \
           --output {output.html} \
           -P genome_id:{wildcards.genome} \
-          -P pharokka_tsv:{input.pharokka} \
-          -P phold_tsv:{input.phold} \
-          -P phynteny_tsv:{input.phynteny} \
+          -P pharokka_tsv:{input.pharokka_tsv} \
+          -P phold_tsv:{input.phold_tsv} \
+          -P phynteny_tsv:{input.phynteny_tsv} \
           > {log} 2>&1
         """

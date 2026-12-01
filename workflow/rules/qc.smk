@@ -1,3 +1,11 @@
+"""
+Quality control and viral verification rules.
+
+Includes sequence statistics (SeqKit), genome completeness/contamination (CheckV),
+viral contig classification (viralVerify), and placeholder stubs for future tools.
+"""
+
+# Compute sequence length, GC%, and basic FASTA statistics via seqkit
 rule seqkit:
     input:
         genome = f"{INPUT_DIR}/{{genome}}.fasta",
@@ -41,6 +49,7 @@ rule checkv_database:
         echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
         """
 
+# Assess phage genome completeness, contamination, and provirus boundaries via CheckV
 rule checkv:
     input:
         genome = f"{INPUT_DIR}/{{genome}}.fasta",
@@ -97,6 +106,7 @@ rule viral_verify_database:
         2> {log.errout}
         """
 
+# Classify viral vs. non-viral contigs using viralVerify HMM profiles
 rule viral_verify:
     input:
         genome = f"{INPUT_DIR}/{{genome}}.fasta",
@@ -120,6 +130,7 @@ rule viral_verify:
         2> {log.errout}
         """
 
+# Placeholder rules reserved for future QC/classification integrations
 rule vibrant:
 
 rule install_virsorter:

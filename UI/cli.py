@@ -5,29 +5,39 @@ import shutil
 import time
 import threading
 import os
+import json
 from pathlib import Path
 from importlib.metadata import version, PackageNotFoundError
 
 try:
-    __version__ = version("phantom")
+    __version__ = version("phantom-pipeline")
 except PackageNotFoundError:
-    __version__ = "dev"
-
-timestamp = time.strftime("%Y-%m-%d_%H:%M:%S")
+    try:
+        __version__ = version("phantom")
+    except PackageNotFoundError:
+        __version__ = "0.2.0-dev"
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-log_dir = BASE_DIR / "workflow" / "logs" / "phantom_run"
-log_path = log_dir / "most_recent_phantom_run.log"
-log_dir.mkdir(parents=True, exist_ok=True)
-historical_log = log_dir / f"phantom_run_{timestamp}.log"
-log_path = log_dir / f"most_recent_phantom_run.log"
+
+def should_suppress_animation(args) -> bool:
+    """
+    Determines whether the ASCII logo animation should be suppressed.
+    Suppressed if requested via flags, non-interactive tty, CI, or Pharos.
+    """
+    return (
+        getattr(args, "quiet", False)
+        or getattr(args, "no_logo", False)
+        or getattr(args, "no_banner", False)
+        or not sys.stdout.isatty()
+        or os.environ.get("CI") is not None
+        or os.environ.get("PHAROS_RUN") is not None
+    )
 
 def print_logo():
     """
     Prints the Phantom ASCII logo to the terminal.
     Uses a threaded delay to print characters sequentially for a visual animation effect.
     """
-
     logo = r"""
      ______  _                                 
     (_____ \| |                 _              
@@ -37,21 +47,20 @@ def print_logo():
     |_|     |_| |_\_____|_| |_| \__)___/|_|_|_|
                                            
     """
-    time.sleep(.5)  # Pause for .5 seconds before printing the logo
-    for line in logo.strip('\n').split('\n'):
+    time.sleep(0.5)
+    for line in logo.strip("\n").split("\n"):
         for char in line:
-            print(char, end='', flush=True)  # Print each character without a newline and flush the output
-            time.sleep(0.0025)  # Pause for 0.0025 seconds between characters
-        print()  # Print a newline after each line of the logo
-        sys.stdout.flush()  # Ensure the line is printed immediately
-        time.sleep(0.25)  # Pause for 0.25 seconds between lines
-    time.sleep(1.0)  # Pause for 1.0 seconds to allow the user to read the logo
+            print(char, end="", flush=True)
+            time.sleep(0.0025)
+        print()
+        sys.stdout.flush()
+        time.sleep(0.25)
+    time.sleep(1.0)
 
 def get_minutes_seconds(duration):
     """
     Converts a raw duration in seconds into a tuple of minutes and seconds.
     """
-
     total_minutes = int(duration // 60)
     total_seconds = int(duration % 60)
     return total_minutes, total_seconds
@@ -60,29 +69,90 @@ def add_arguments(parser):
     """
     Configures the argparse options, flags, and help menus for the CLI wrapper.
     """
-
     parser.add_argument(
         "-v", "--version",
         action="version",
         version=f"%(prog)s {__version__}"
     )
+
+    # Input & Output flags
     parser.add_argument(
-        "-i", "--phage-name",
-        nargs="+",  # Accepts multiple phage names
-        help=("Define phage(s) to run separated by commas(e.g., MN013074,MN013075,MN013076)."
-        " Ensure that the phage fasta file is in the Input folder")
+        "-i", "--input", "--phage-name",
+        dest="input",
+        nargs="+",
+        help="Path to single FASTA file, directory containing FASTA files, or isolate name(s)."
+    )
+    parser.add_argument(
+        "-o", "--output-dir",
+        default="Output",
+        help="Destination directory for pipeline artifacts (default: Output/)"
+    )
+    parser.add_argument(
+        "-c", "--configfile",
+        default=None,
+        help="Path to custom config YAML/JSON overriding baseline config."
     )
 
-    # Add arguments for choosing which program to run
+    # Resource & Execution targets
+    parser.add_argument(
+        "-t", "--threads", "--cores",
+        dest="threads",
+        default=None,
+        type=int,
+        help="Integer CPU core limit for Snakemake execution (default: 4)"
+    )
+    parser.add_argument(
+        "-d", "--device",
+        choices=["auto", "cpu", "cuda"],
+        default="auto",
+        help="Acceleration device for deep-learning steps: auto, cpu, or cuda (default: auto)"
+    )
+    parser.add_argument(
+        "-p", "--program",
+        choices=["all", "pharokka", "phold", "phynteny", "qc", "safety", "phold_phynteny", "genemarks"],
+        default=None,
+        help="Specific sub-workflow target (default: all or phold_phynteny)"
+    )
+    parser.add_argument(
+        "-e", "--executor",
+        choices=["local", "slurm", "k8s"],
+        default="local",
+        help="Execution backend for Snakemake: 'local', 'slurm', or 'k8s' (default: local)"
+    )
+    parser.add_argument(
+        "--profile",
+        default=None,
+        help="Custom Snakemake cluster profile path or profile name"
+    )
+    parser.add_argument(
+        "-n", "--dry-run",
+        action="store_true",
+        help="Perform a dry run to see which steps will be executed without actually running them."
+    )
+
+    # Logging & Banner suppression
+    parser.add_argument(
+        "--quiet", "--no-logo", "--no-banner",
+        action="store_true",
+        dest="quiet",
+        help="Suppress ASCII art animation and non-critical banner logs"
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Emit full debug traces and unbuffered Snakemake outputs"
+    )
+
+    # Legacy sub-tool flags for backward compatibility
     parser.add_argument(
         "--gb-fasta",
         action="store_true",
-        help="Downloads the Fasta Genbank file for the specified phage"
+        help="Deprecated: GenBank retrieval is handled natively in Pharos"
     )
     parser.add_argument(
         "--gb-gbk",
         action="store_true",
-        help="Downloads the gbk Genbank file for the specified phage"
+        help="Deprecated: GenBank retrieval is handled natively in Pharos"
     )
     parser.add_argument(
         "--pharokka",
@@ -100,110 +170,235 @@ def add_arguments(parser):
         help="Run Phynteny"
     )
 
-    parser.add_argument(
-        "--cores",
-        default=None,
-        help="Number of cores to use for Snakemake (default: 4)"
-    )
-    parser.add_argument(
-        "-n", "--dry-run",
-        action="store_true",
-        help="Perform a dry run to see which steps will be executed without actually running them."
-    )
-
-    parser.add_argument(
-        "-e", "--executor",
-        choices=["local", "slurm", "k8s"],
-        default="local",
-        help="Specify the executor for Snakemake. Options are 'local', 'slurm', or 'k8s'. Default is 'local'."
-    )
-
-def program_use(args):
+def resolve_target_program(args) -> str:
     """
-    Evaluates the parsed arguments to determine which specific annotation tool 
-    or GenBank download function should be executed by the pipeline.
+    Resolves the program target based on new or legacy flags.
     """
-
+    if args.program:
+        return args.program
     if args.phynteny:
         return "phynteny"
     elif args.phold:
         return "phold"
     elif args.pharokka:
         return "pharokka"
-    elif args.gb_fasta and args.gb_gbk:
-        return "genbank_both"
-    elif args.gb_fasta:
-        return "genbank_fasta"
-    elif args.gb_gbk:
-        return "genbank_gbk"
+    elif args.gb_fasta or args.gb_gbk:
+        print("[INFO] GenBank/NCBI retrieval has been deprecated in PHANTOM CLI as it is handled interactively in Pharos.")
+        return "all"
     else:
-        return "phold_phynteny"  # default program if none specified
+        return "all"
 
-def build_target_paths(args, program):
+def resolve_inputs_and_samples(args):
     """
-    Constructs and returns the final Snakemake output paths based on the 
-    requested phages and the designated program.
+    Resolves input_dir and sample_ids from args.input.
+    Handles:
+      - Single fasta file: extracts sample ID, staged or referenced.
+      - Directory: discovers fasta files.
+      - Legacy list of names (e.g., ['MN013074'] or ['MN013074,MN013075']): looks in default Input/ or stages.
     """
-    raw_string = ",".join(args.phage_name)  # Join the list into a single string
-    phage_list = [p.strip() for p in raw_string.split(",") if p.strip()] # Splits input along commas and removes and white space
-    return [f"Output/{phage}/{program}" for phage in phage_list] # Builds the output list
+    sample_ids = []
+    input_dir = None
 
-def build_snakemake_command(args, snakemake_flags):
-    """
-    Constructs the core Snakemake command list, dynamically incorporating 
-    hardware profiles, core limits, targets, and dry-run flags.
-    """
+    if not args.input:
+        return Path(BASE_DIR / "Input").resolve(), []
 
-    profile_path = BASE_DIR / "workflow" / "profiles" / args.executor / "config.yaml"
+    # If args.input is a list, check if it's a single item or multiple
+    input_items = []
+    for item in args.input:
+        for sub_item in item.split(","):
+            sub_item = sub_item.strip()
+            if sub_item:
+                input_items.append(sub_item)
+
+    if len(input_items) == 1:
+        path_candidate = Path(input_items[0])
+        if path_candidate.is_file():
+            # Single file provided
+            input_dir = path_candidate.resolve().parent
+            sample_ids = [path_candidate.stem]
+            return input_dir, sample_ids
+        elif path_candidate.is_dir():
+            # Directory provided
+            input_dir = path_candidate.resolve()
+            for ext in ("*.fasta", "*.fa", "*.fna"):
+                for f in input_dir.glob(ext):
+                    sample_ids.append(f.stem)
+            sample_ids = sorted(list(set(sample_ids)))
+            return input_dir, sample_ids
+        elif (Path.cwd() / path_candidate).is_file():
+            res_path = (Path.cwd() / path_candidate).resolve()
+            return res_path.parent, [res_path.stem]
+        elif (Path.cwd() / path_candidate).is_dir():
+            res_dir = (Path.cwd() / path_candidate).resolve()
+            for ext in ("*.fasta", "*.fa", "*.fna"):
+                for f in res_dir.glob(ext):
+                    sample_ids.append(f.stem)
+            sample_ids = sorted(list(set(sample_ids)))
+            return res_dir, sample_ids
+        else:
+            # Could be a phage name in Input/ or GenBank accession
+            sample_name = input_items[0]
+            candidate_file = BASE_DIR / "Input" / f"{sample_name}.fasta"
+            if candidate_file.exists():
+                return Path(BASE_DIR / "Input").resolve(), [sample_name]
+            else:
+                # Still consider it a sample_id for retrieval or existing inputs
+                return Path(BASE_DIR / "Input").resolve(), [sample_name]
+    else:
+        # Multiple items provided (e.g. isolate IDs or file paths)
+        first_path = Path(input_items[0])
+        if first_path.is_file():
+            input_dir = first_path.resolve().parent
+            sample_ids = [Path(p).stem for p in input_items]
+        else:
+            input_dir = Path(BASE_DIR / "Input").resolve()
+            sample_ids = input_items
+        return input_dir, sample_ids
+
+def prepare_run_config(args, input_dir: Path, output_dir: Path, sample_ids: list, target_prog: str) -> Path:
+    """
+    Prepares and validates run_config.json using PipelineConfig schema.
+    Returns path to the generated config file.
+    """
+    try:
+        from phantom.workflow.config_schema import PipelineConfig
+    except ImportError:
+        from workflow.config_schema import PipelineConfig
+
+    base_config = {}
+    base_config_path = BASE_DIR / "workflow" / "config.yaml"
+    if base_config_path.exists():
+        import yaml
+        with open(base_config_path, "r", encoding="utf-8") as f:
+            base_config = yaml.safe_load(f) or {}
+
+    # If user provided a custom config file, load and merge recursively
+    if args.configfile:
+        custom_cfg_path = Path(args.configfile)
+        if custom_cfg_path.exists():
+            import yaml
+
+            def _deep_merge(dst: dict, src: dict) -> dict:
+                for k, v in src.items():
+                    if isinstance(v, dict) and isinstance(dst.get(k), dict):
+                        _deep_merge(dst[k], v)
+                    else:
+                        dst[k] = v
+                return dst
+
+            with open(custom_cfg_path, "r", encoding="utf-8") as f:
+                custom_cfg = yaml.safe_load(f) or {}
+                _deep_merge(base_config, custom_cfg)
+
+    cores = args.threads if args.threads is not None else 4
+    device = args.device
+
+    dirs = {
+        "input_dir": str(input_dir),
+        "output_dir": str(output_dir),
+        "logs_dir": str(output_dir / "logs"),
+        "environments_dir": str(BASE_DIR / "workflow" / "envs") if (BASE_DIR / "workflow" / "envs").exists() else "workflow/envs"
+    }
+
+    threads_alloc = {
+        "pharokka": cores,
+        "phold": cores,
+        "phynteny": cores,
+        "defense_finder": cores,
+        "checkv": cores,
+        "viral_verify": cores,
+        "genemarks": cores,
+    }
+
+    valid_targets = ["all", "pharokka", "phold", "phynteny", "qc", "safety", "genemarks"]
+    config_dict = {
+        "sample_ids": sample_ids,
+        "directories": dirs,
+        "threads": threads_alloc,
+        "device": device,
+        "target_program": target_prog if target_prog in valid_targets else "all",
+    }
+    if "database" in base_config:
+        config_dict["database"] = base_config["database"]
+    if "settings" in base_config:
+        config_dict["settings"] = base_config["settings"]
+    if "ncbi" in base_config:
+        config_dict["ncbi"] = base_config["ncbi"]
+
+    # Validate with Pydantic
+    validated = PipelineConfig.model_validate(config_dict)
+
+    # Write run_config.json
+    output_dir.mkdir(parents=True, exist_ok=True)
+    run_cfg_path = output_dir / "run_config.json"
+    with open(run_cfg_path, "w", encoding="utf-8") as f:
+        f.write(validated.model_dump_json(indent=2))
+
+    return run_cfg_path
+
+def build_snakemake_command(args, snakemake_flags, run_cfg_path: Path, output_dir: Path, sample_ids: list, target_prog: str):
+    """
+    Constructs the core Snakemake command list.
+    """
     cmd = [
         "snakemake",
         "-s", str(BASE_DIR / "workflow" / "Snakefile"),
-        f"--profile={profile_path}"
+        "--configfile", str(run_cfg_path)
     ]
 
-    if args.cores:
-        cmd.append(f"--cores={args.cores}")
-        print(f"[INFO] Using {args.cores} cores for Snakemake execution.")
+    if args.profile:
+        cmd.append(f"--profile={args.profile}")
+    else:
+        profile_path = BASE_DIR / "workflow" / "profiles" / args.executor / "config.yaml"
+        if profile_path.exists():
+            cmd.append(f"--profile={profile_path}")
+
+    cores = args.threads if args.threads is not None else 4
+    cmd.append(f"--cores={cores}")
 
     if args.dry_run:
         cmd.append("--dry-run")
 
-    if args.phage_name:
-        cmd.extend(build_target_paths(args, program_use(args)))
-    elif args.gb_fasta or args.gb_gbk:
-        print("[INFO] No phage names provided. Please specify phage names using the -i or --phage-name flag to download Genbank files.")
-        return None
+    if args.quiet:
+        cmd.append("--quiet")
+
+    # Target specification
+    if target_prog == "all":
+        pass  # Default target in Snakefile
+    elif target_prog in ["pharokka", "phold", "phynteny", "qc", "safety", "genemarks"]:
+        if sample_ids:
+            for s in sample_ids:
+                cmd.append(str(output_dir / s / target_prog))
+        else:
+            cmd.append(f"{target_prog}_all")
     else:
-        cmd.append(f"{program_use(args)}_all")
+        # Custom target
+        cmd.append(target_prog)
 
     cmd.extend(snakemake_flags)
     return cmd
 
-def print_to_log_and_stdout(process):
+def print_to_log_and_stdout(process, log_path, historical_log, quiet=False, dry_run=False):
     """
     Streams the subprocess stdout to parse hidden telemetry hooks for UI timer displays, 
     while routing raw Snakemake outputs seamlessly to historical log files.
     """
-
     active_timers = {}
 
-    with open(historical_log, "w") as log_file, open(log_path, "w") as recent_log_file:
+    with open(historical_log, "w", encoding="utf-8") as log_file, open(log_path, "w", encoding="utf-8") as recent_log_file:
         for line in process.stdout:
-            # 1. Write the raw Snakemake output to the log file unconditionally
             log_file.write(line)
             recent_log_file.write(line)
 
             if "echo" in line:
-                continue  # Skip lines that contain "echo"
+                continue
 
-            # 2. Filter the screen: Only print lines that contain your custom tag
             if "[Phantom-Hook]" in line:
                 clean_line = line.strip()
                 to_delete, found, rest = line.partition("[Phantom-Hook]")
-                line = found + rest
+                clean_line = found + rest
 
                 parts = [p.strip() for p in clean_line.split("|")]
-
                 if len(parts) == 4:
                     action = parts[0].replace("[Phantom-Hook]", "").strip()
                     tool = parts[1].strip()
@@ -211,8 +406,7 @@ def print_to_log_and_stdout(process):
                     message = parts[3].strip()
 
                     timer_key = f"{tool}_{target}"
-
-                    message = message.strip().replace("_", " ").title() # Strips white space, replaces underscore with a space and capitalizes the first letter of every word
+                    message = message.strip().replace("_", " ").title()
 
                     if action == "START":
                         active_timers[timer_key] = time.time()
@@ -220,89 +414,104 @@ def print_to_log_and_stdout(process):
                     elif action == "COMPLETE":
                         if timer_key in active_timers:
                             duration = time.time() - active_timers.pop(timer_key)
-                            min, sec = get_minutes_seconds(duration)
-                            print(f"\033[1;32m[Phantom] {message} (Completed in {min}m {sec}s)\033[0m")
+                            min_s, sec = get_minutes_seconds(duration)
+                            print(f"\033[1;32m[Phantom] {message} (Completed in {min_s}m {sec}s)\033[0m")
                         else:
                             print(f"\033[1;32m[Phantom] {message} (Completion time unknown)\033[0m")
             elif "[Phantom]" in line:
                 print(line.strip(), flush=True)
+            elif dry_run and not quiet:
+                print(line, end="", flush=True)
+            elif not quiet and ("Error" in line or "Exception" in line or "Job" in line):
+                print(line.strip(), flush=True)
 
-def final_print_summary(total_duration, process):
+def final_print_summary(total_duration, process, log_path):
     """
-    Evaluates the subprocess return code to print either a success message 
-    or dump the error trace buffer if the pipeline failed.
+    Evaluates the subprocess return code to print summary.
     """
-
-    min, sec = get_minutes_seconds(total_duration) # get the total duration in minutes and seconds
+    min_s, sec = get_minutes_seconds(total_duration)
     if process.returncode == 0:
-        print(f"\n\033[1;32m[Phantom] Pipeline finished successfully in {min}m {sec}s!\033[0m\n")
+        print(f"\n\033[1;32m[Phantom] Pipeline finished successfully in {min_s}m {sec}s!\033[0m\n")
     else:
-        print(f"\n\033[1;31m[ERROR] Pipeline failed after {min}m {sec}s!\033[0m")
-        
-        # Automatically dump the end of the log to the screen so the user sees the error!
+        print(f"\n\033[1;31m[ERROR] Pipeline failed after {min_s}m {sec}s!\033[0m")
         print("\033[1;33m\n--- SNAKEMAKE ERROR TRACE ---\033[0m")
         try:
-            with open(log_path, "r") as f:
+            with open(log_path, "r", encoding="utf-8") as f:
                 lines = f.readlines()
-                # Print the last 15 lines of the log (usually where the fatal error lives)
-                for log_line in lines[-15:]:
+                for log_line in lines[-20:]:
                     print(log_line, end="")
         except Exception as e:
             print(f"Could not read log file: {e}")
-            
         print(f"\n\033[90m(For the full debug trace, check: {log_path})\033[0m\n")
 
 def run_program(args, snakemake_flags):
     """
-    Orchestrates the script execution flow: builds the command, initiates the logo thread, 
-    manages the subprocess environment, streams the log output, and triggers the final summary.
+    Orchestrates execution.
     """
+    output_dir = Path(args.output_dir).resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-    cmd = build_snakemake_command(args, snakemake_flags)
+    input_dir, sample_ids = resolve_inputs_and_samples(args)
+    target_prog = resolve_target_program(args)
+
+    run_cfg_path = prepare_run_config(args, input_dir, output_dir, sample_ids, target_prog)
+
+    log_dir = output_dir / "logs" / "phantom_run"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    timestamp = time.strftime("%Y-%m-%d_%H:%M:%S")
+    historical_log = log_dir / f"phantom_run_{timestamp}.log"
+    log_path = log_dir / "most_recent_phantom_run.log"
+
+    cmd = build_snakemake_command(args, snakemake_flags, run_cfg_path, output_dir, sample_ids, target_prog)
     if not cmd:
         sys.exit(3)
 
-    # Start the logo printing in a separate thread
-    logo_thread = threading.Thread(target=print_logo)
-    logo_thread.start()
+    suppress = should_suppress_animation(args)
+    if not suppress:
+        logo_thread = threading.Thread(target=print_logo)
+        logo_thread.start()
 
     custom_env = os.environ.copy()
-    custom_env["FORCE_COLOR"] = "1"  # Force color output for Snakemake
-    custom_env["PYTHONUNBUFFERED"] = "1"  # Ensure Python output is unbuffered
+    custom_env["FORCE_COLOR"] = "1"
+    custom_env["PYTHONUNBUFFERED"] = "1"
 
     process = subprocess.Popen(
-    cmd, 
-        stdout=subprocess.PIPE, 
+        cmd,
+        stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        bufsize=1,  # Line-buffered
+        bufsize=1,
         env=custom_env
     )
 
-    logo_thread.join()  # Wait for the logo to finish printing before proceeding
+    if not suppress:
+        logo_thread.join()
 
     print(f"\033[1;37m[INFO] Executing command: {' '.join(cmd)}\033[0m")
 
     start_time = time.time()
-    last_print_time = start_time
+    is_dry_run = getattr(args, "dry_run", False)
+    # Preserve dry-run DAG output on stdout in non-TTY runs unless --quiet was explicitly requested
+    stream_quiet = getattr(args, "quiet", False) if is_dry_run else suppress
+    print_to_log_and_stdout(process, log_path, historical_log, quiet=stream_quiet, dry_run=is_dry_run)
 
-    print_to_log_and_stdout(process)
-    
-    process.wait()  # Wait for the process to complete
+    process.wait()
     total_duration = time.time() - start_time
-    final_print_summary(total_duration, process)  # Print the final summary after the process completes
+    final_print_summary(total_duration, process, log_path)
 
     sys.exit(process.returncode)
 
 def main():
-    """
-    The primary entry point of the wrapper. Validates system dependencies, 
-    initializes the CLI parser, and safely traps keyboard interrupts.
-    """
+    # Ensure current python env's bin directory is in PATH for finding snakemake
+    current_bin = Path(sys.executable).parent
+    env_path = os.environ.get("PATH", "")
+    if str(current_bin) not in env_path.split(os.pathsep):
+        os.environ["PATH"] = f"{current_bin}{os.pathsep}{env_path}"
+
     if not shutil.which("snakemake"):
         print("Error: 'snakemake' executable not found. Please activate the correct Conda environment.", file=sys.stderr)
         sys.exit(1)
-    # Set up argument parser
+
     parser = argparse.ArgumentParser(
         description="Phantom Pipeline: A CLI wrapper for phage genome annotation.",
         epilog="Any unrecognized arguments will be passed directly to Snakemake."

@@ -1,0 +1,39 @@
+# Modern Snakemake 8+ / 7.32+ SLURM Execution Profile
+executor: slurm
+jobs: 64
+use-conda: true
+conda-frontend: mamba
+keep-going: true
+rerun-incomplete: true
+latency-wait: 60
+retries: 2
+
+# Global default compute node allocation
+default-resources:
+  slurm_partition: "standard"
+  mem_mb: 8000
+  runtime: 120
+  threads: 4
+
+# Fine-grained rule-specific resource scaling
+set-resources:
+  pharokka:
+    mem_mb: 16000
+    runtime: 180
+    threads: 8
+  phold:
+    slurm_partition: "gpu"
+    gpu: 1
+    mem_mb: 32000
+    runtime: 240
+    threads: 8
+  phynteny:
+    slurm_partition: "gpu"
+    gpu: 1
+    mem_mb: 16000
+    runtime: 90
+    threads: 4
+  checkv:
+    mem_mb: 16000
+    runtime: 60
+    threads: 8
