@@ -1,14 +1,24 @@
-cff-version: 0.1.0
-message: #
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "PHANTOM: Phage Annotation, Homology, and Targeted Organization Matrix"
+version: "1.0.0"
+license: MIT
 authors:
-- family-names: "Kutzen"
-  given-names: "Dalton"
-  orcid: #enter orcid
-- family-names: "Wilmott"
-  given-names: "Landon"
-  orcid: #enter orcid
-title: "phantom"
-version: 1.0.0
-doi: #enter zenodo doi
-date-released: #add release date
+  - family-names: "Kutzen"
+    given-names: "Dalton"
+    email: "dalton@kutzen.org"
+    orcid: "https://orcid.org/0009-0009-2643-8127"
+  - family-names: "Wilmott"
+    given-names: "Landon"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+repository-code: "https://github.com/DKutzen22/phantom"
 url: "https://github.com/DKutzen22/phantom"
+# doi: "10.5281/zenodo.0000000"
+# date-released: "YYYY-MM-DD"
+keywords:
+  - bacteriophage
+  - genome-annotation
+  - snakemake
+  - bioinformatics
+  - phage-therapy
