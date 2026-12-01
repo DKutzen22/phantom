@@ -1,3 +1,14 @@
+"""
+Phage genome structural and functional annotation rules.
+
+Covers database installation and per-sample execution for:
+- Pharokka (gene calling, tRNA/CRISPR/VFDB/CARD annotation, dnaapler reorientation)
+- Phold (ProstT5 3Di structural homology annotation with GPU/CPU auto-detection)
+- Phynteny (synteny-based transformer functional annotation)
+- GeneMarkS / GeneMarkS-2 (optional external gene caller with graceful skip)
+"""
+
+# Install Pharokka reference databases into the configured database directory
 rule pharokka_database:
     output:
         db = directory(config["database"]["pharokka"]),
@@ -17,14 +28,13 @@ rule pharokka_database:
         echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
         """
 
+# Run Pharokka with --dnaapler reorientation; produces pharokka.gbk used by phold and phynteny
 rule pharokka:
     input:
         genome = f"{INPUT_DIR}/{{genome}}.fasta",
         db = rules.pharokka_database.output.db,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/pharokka"),
-        pht_faa = f"{OUTPUT_DIR}/{{genome}}/pharokka/phanotate.faa",
-        pht_ffn = f"{OUTPUT_DIR}/{{genome}}/pharokka/phanotate.ffn",
         agn_gff = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_aragorn.gff",
         agn_txt = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_aragorn.txt",
         tsv = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_cds_final_merged_output.tsv",
@@ -59,6 +69,7 @@ rule pharokka:
         -o {output.outdir} \
         -f \
         -d {input.db} \
+        --dnaapler \
         -t {threads} \
         1> {log.stdout} \
         2> {log.errout} 
@@ -89,6 +100,27 @@ rule phold_database:
         echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
         """
 
+def get_phold_device_flag(wildcards, config):
+    """
+    Resolve the CLI device flag for Phold (`--device cuda` or `--cpu`).
+
+    Respects explicit `settings.phold.device` or root `device` config values;
+    when set to `"auto"`, probes `torch.cuda.is_available()` and falls back to CPU.
+    """
+    device = config.get("settings", {}).get("phold", {}).get("device", config.get("device", "auto"))
+    if device == "cuda":
+        return "--device cuda"
+    elif device == "cpu":
+        return "--cpu"
+    else:
+        # auto-detect
+        try:
+            import torch
+            return "--device cuda" if torch.cuda.is_available() else "--cpu"
+        except Exception:
+            return "--cpu"
+
+# Run Phold structural annotation on Pharokka's GenBank output and emit Pharos progress events
 rule phold:
     input:
         gbk = rules.pharokka.output.gbk,
@@ -104,6 +136,9 @@ rule phold:
         gbk = f"{OUTPUT_DIR}/{{genome}}/phold/phold.gbk",
     threads:
         config["threads"]["phold"],
+    params:
+        device_flag = lambda wildcards: get_phold_device_flag(wildcards, config),
+        outdir = f"{OUTPUT_DIR}/{{genome}}",
     log:
         stdout = f"{OUTPUT_DIR}/{{genome}}/phold/phold.log",
         errout = f"{LOG_DIR}/phold/{{genome}}.log",
@@ -111,6 +146,8 @@ rule phold:
         f"{ENV_DIR}/phold.yaml",
     shell:
         """
+        python -m workflow.scripts.emit_event start phold {wildcards.genome} {params.outdir} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event start phold {wildcards.genome} {params.outdir} 2>/dev/null || true
         echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
 
         mkdir -p {output.outdir}
@@ -120,10 +157,12 @@ rule phold:
         -t {threads} \
         -d {input.db} \
         -f \
-        --cpu \
+        {params.device_flag} \
         1> {log.stdout} \
         2> {log.errout}
 
+        python -m workflow.scripts.emit_event complete phold {wildcards.genome} {params.outdir} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event complete phold {wildcards.genome} {params.outdir} 2>/dev/null || true
         echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
         """
 
@@ -152,6 +191,7 @@ rule phynteny_database:
         echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
         """
 
+# Run Phynteny transformer synteny-based annotation on Pharokka's GenBank output
 rule phynteny:
     input:
         gbk = rules.pharokka.output.gbk,
@@ -189,9 +229,51 @@ rule phynteny_all:
     input:
         expand(f"{OUTPUT_DIR}/{{genome}}/phynteny", genome=GENOMES)
 
+# Convenience target aggregating Phold and Phynteny outputs for a genome
 rule phold_phynteny:
     input:
         expand("Output/{{genome}}/phynteny"),
         expand("Output/{{genome}}/phold")
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phold_phynteny")
+
+# Optional GeneMarkS / GeneMarkS-2 gene prediction.
+# Requires a licensed external `gms2.pl` or `gmsn.pl` binary on PATH; when disabled
+# or unavailable, writes a minimal stub GFF3 header so downstream targets do not fail.
+rule genemarks:
+    input:
+        genome = f"{INPUT_DIR}/{{genome}}.fasta",
+    output:
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/genemarks"),
+        gff = f"{OUTPUT_DIR}/{{genome}}/genemarks/genemarks.gff",
+    threads:
+        config.get("threads", {}).get("genemarks", 2),
+    params:
+        enabled = lambda wildcards: bool(config.get("settings", {}).get("genemarks", {}).get("enabled", False)),
+        mode = lambda wildcards: config.get("settings", {}).get("genemarks", {}).get("mode", "gms2"),
+    log:
+        stdout = f"{OUTPUT_DIR}/{{genome}}/genemarks/genemarks.log",
+        errout = f"{LOG_DIR}/genemarks/{{genome}}.log",
+    shell:
+        """
+        mkdir -p {output.outdir}
+        mkdir -p $(dirname {log.errout})
+        if [ "{params.enabled}" != "True" ]; then
+            echo -e "[Phantom-Hook] SKIP | {rule} | {wildcards.genome} | GeneMarkS disabled in config" | tee {log.stdout}
+            echo "##gff-version 3" > {output.gff}
+            exit 0
+        fi
+
+        if [ "{params.mode}" = "gms2" ] && command -v gms2.pl >/dev/null 2>&1; then
+            echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting GeneMarkS-2 for {wildcards.genome}..."
+            gms2.pl --seq {input.genome} --genome-type phage --output {output.gff} --format gff3 1> {log.stdout} 2> {log.errout}
+            echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        elif command -v gmsn.pl >/dev/null 2>&1; then
+            echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting GeneMarkS for {wildcards.genome}..."
+            gmsn.pl --phage --format GFF3 --output {output.gff} {input.genome} 1> {log.stdout} 2> {log.errout}
+            echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        else
+            echo -e "[Phantom-Hook] SKIP | {rule} | {wildcards.genome} | Neither gms2.pl nor gmsn.pl found on PATH; writing stub GFF3" | tee {log.stdout}
+            echo "##gff-version 3" > {output.gff}
+        fi
+        """

@@ -1,15 +1,40 @@
 [build-system]
-requires = ["setuptools>=61.0", "setuptools-scm>=8.0]
+requires = ["setuptools>=61.0", "setuptools-scm>=8.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "phantom-pipeline"
 dynamic = ["version"]
-description = "A CLI wrapper for phage genome annotation."
-requires-python = ">=3.8"
-dependencies = []
+description = "Phage Annotation, Homology, and Targeted Organization Matrix"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+    { name = "PHANTOM Development Team" }
+]
+dependencies = [
+    "pydantic>=2.0.0",
+    "pyyaml>=6.0",
+    "rich>=13.0.0",
+    "snakemake>=7.32.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-mock>=3.10.0",
+]
 
 [project.scripts]
 phantom = "UI.cli:main"
 
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["UI", "UI.*", "workflow", "workflow.*"]
+
+[tool.setuptools.package-data]
+"*" = ["workflow/**/*", "workflow/**/.*"]
+
 [tool.setuptools_scm]
+version_scheme = "guess-next-dev"
+local_scheme = "node-and-date"

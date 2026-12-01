@@ -1,3 +1,12 @@
+"""
+Phage therapy safety and lifestyle screening rules.
+
+Includes BACPHLIP (virulent vs. temperate lifestyle prediction) and
+DefenseFinder (bacterial anti-phage defense system detection).
+"""
+
+# Predict phage lifestyle (temperate vs. virulent); copies input FASTA into outdir
+# because bacphlip writes output files alongside the input path.
 rule bacphlip:
     input:
         genome = f"{INPUT_DIR}/{{genome}}.fasta",
@@ -35,6 +44,7 @@ rule install_defense_finder:
         2> {log.errout}
         """
 
+# Screen phage genomes for known anti-phage defense systems using DefenseFinder
 rule defense_finder:
     input:
         genome = f"{INPUT_DIR}/{{genome}}.fasta",

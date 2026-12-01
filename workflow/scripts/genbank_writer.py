@@ -13,6 +13,7 @@
 #
 
 def main():
+    """Entrypoint for the placeholder consensus GenBank writer."""
     print("This script is a placeholder for consensus generation functionality.")
 
 if __name__ == "__main__":
