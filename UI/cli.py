@@ -109,7 +109,7 @@ def add_arguments(parser):
     )
     parser.add_argument(
         "-p", "--program",
-        choices=["all", "pharokka", "phold", "phynteny", "qc", "safety", "phold_phynteny", "genemarks"],
+        choices=["all", "pharokka", "phold", "phynteny", "qc", "safety", "phold_phynteny"],
         default=None,
         help="Specific sub-workflow target (default: all or phold_phynteny)"
     )
@@ -307,10 +307,9 @@ def prepare_run_config(args, input_dir: Path, output_dir: Path, sample_ids: list
         "defense_finder": cores,
         "checkv": cores,
         "viral_verify": cores,
-        "genemarks": cores,
     }
 
-    valid_targets = ["all", "pharokka", "phold", "phynteny", "qc", "safety", "genemarks"]
+    valid_targets = ["all", "pharokka", "phold", "phynteny", "qc", "safety"]
     config_dict = {
         "sample_ids": sample_ids,
         "directories": dirs,
@@ -318,11 +317,11 @@ def prepare_run_config(args, input_dir: Path, output_dir: Path, sample_ids: list
         "device": device,
         "target_program": target_prog if target_prog in valid_targets else "all",
     }
-    if "database" in base_config:
+    if isinstance(base_config.get("database"), dict):
         config_dict["database"] = base_config["database"]
-    if "settings" in base_config:
+    if isinstance(base_config.get("settings"), dict):
         config_dict["settings"] = base_config["settings"]
-    if "ncbi" in base_config:
+    if isinstance(base_config.get("ncbi"), dict):
         config_dict["ncbi"] = base_config["ncbi"]
 
     # Validate with Pydantic
@@ -365,7 +364,7 @@ def build_snakemake_command(args, snakemake_flags, run_cfg_path: Path, output_di
     # Target specification
     if target_prog == "all":
         pass  # Default target in Snakefile
-    elif target_prog in ["pharokka", "phold", "phynteny", "qc", "safety", "genemarks"]:
+    elif target_prog in ["pharokka", "phold", "phynteny", "qc", "safety"]:
         if sample_ids:
             for s in sample_ids:
                 cmd.append(str(output_dir / s / target_prog))
@@ -502,11 +501,26 @@ def run_program(args, snakemake_flags):
     sys.exit(process.returncode)
 
 def main():
-    # Ensure current python env's bin directory is in PATH for finding snakemake
+    # Ensure current python env's bin directory (and common conda/homebrew bins for GUI launches) are in PATH
     current_bin = Path(sys.executable).parent
     env_path = os.environ.get("PATH", "")
     if str(current_bin) not in env_path.split(os.pathsep):
         os.environ["PATH"] = f"{current_bin}{os.pathsep}{env_path}"
+
+    if not shutil.which("snakemake"):
+        home = Path.home()
+        candidate_bins = []
+        for root_name in ("miniforge3", "miniconda3", "mambaforge", "anaconda3"):
+            root = home / root_name
+            envs_dir = root / "envs"
+            if envs_dir.is_dir():
+                candidate_bins.extend(sorted(envs_dir.glob("*/bin")))
+            candidate_bins.append(root / "bin")
+        candidate_bins.extend([Path("/opt/homebrew/bin"), Path("/usr/local/bin")])
+        for bdir in candidate_bins:
+            if (bdir / "snakemake").is_file() and os.access(bdir / "snakemake", os.X_OK):
+                os.environ["PATH"] = f"{bdir}{os.pathsep}{os.environ.get('PATH', '')}"
+                break
 
     if not shutil.which("snakemake"):
         print("Error: 'snakemake' executable not found. Please activate the correct Conda environment.", file=sys.stderr)

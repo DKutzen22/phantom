@@ -9,13 +9,6 @@ threads:
   defense_finder: 2
   checkv: 2
   viral_verify: 2
-  genemarks: 2
-
-# Optional tool settings (GeneMarkS requires an external licensed gms2.pl or gmsn.pl binary)
-settings:
-  genemarks:
-    enabled: false
-    mode: "gms2"  # "gms2" (GeneMarkS-2) or "gmsn" (GeneMarkS)
 
 # Default workspace-relative directories (resolved/overridden by CLI flags)
 directories:

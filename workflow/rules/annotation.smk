@@ -5,7 +5,6 @@ Covers database installation and per-sample execution for:
 - Pharokka (gene calling, tRNA/CRISPR/VFDB/CARD annotation, dnaapler reorientation)
 - Phold (ProstT5 3Di structural homology annotation with GPU/CPU auto-detection)
 - Phynteny (synteny-based transformer functional annotation)
-- GeneMarkS / GeneMarkS-2 (optional external gene caller with graceful skip)
 """
 
 # Install Pharokka reference databases into the configured database directory
@@ -54,6 +53,8 @@ rule pharokka:
         trna_sec = f"{OUTPUT_DIR}/{{genome}}/pharokka/trnascan_out.sec",
     threads:
         config["threads"]["pharokka"],
+    params:
+        gene_predictor = lambda wildcards: config.get("settings", {}).get("pharokka", {}).get("gene_predictor", "phanotate"),
     log:
         stdout = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka.log",
         errout = f"{LOG_DIR}/pharokka/{{genome}}.log",
@@ -69,6 +70,7 @@ rule pharokka:
         -o {output.outdir} \
         -f \
         -d {input.db} \
+        -g {params.gene_predictor} \
         --dnaapler \
         -t {threads} \
         1> {log.stdout} \
@@ -236,44 +238,3 @@ rule phold_phynteny:
         expand("Output/{{genome}}/phold")
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phold_phynteny")
-
-# Optional GeneMarkS / GeneMarkS-2 gene prediction.
-# Requires a licensed external `gms2.pl` or `gmsn.pl` binary on PATH; when disabled
-# or unavailable, writes a minimal stub GFF3 header so downstream targets do not fail.
-rule genemarks:
-    input:
-        genome = f"{INPUT_DIR}/{{genome}}.fasta",
-    output:
-        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/genemarks"),
-        gff = f"{OUTPUT_DIR}/{{genome}}/genemarks/genemarks.gff",
-    threads:
-        config.get("threads", {}).get("genemarks", 2),
-    params:
-        enabled = lambda wildcards: bool(config.get("settings", {}).get("genemarks", {}).get("enabled", False)),
-        mode = lambda wildcards: config.get("settings", {}).get("genemarks", {}).get("mode", "gms2"),
-    log:
-        stdout = f"{OUTPUT_DIR}/{{genome}}/genemarks/genemarks.log",
-        errout = f"{LOG_DIR}/genemarks/{{genome}}.log",
-    shell:
-        """
-        mkdir -p {output.outdir}
-        mkdir -p $(dirname {log.errout})
-        if [ "{params.enabled}" != "True" ]; then
-            echo -e "[Phantom-Hook] SKIP | {rule} | {wildcards.genome} | GeneMarkS disabled in config" | tee {log.stdout}
-            echo "##gff-version 3" > {output.gff}
-            exit 0
-        fi
-
-        if [ "{params.mode}" = "gms2" ] && command -v gms2.pl >/dev/null 2>&1; then
-            echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting GeneMarkS-2 for {wildcards.genome}..."
-            gms2.pl --seq {input.genome} --genome-type phage --output {output.gff} --format gff3 1> {log.stdout} 2> {log.errout}
-            echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
-        elif command -v gmsn.pl >/dev/null 2>&1; then
-            echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting GeneMarkS for {wildcards.genome}..."
-            gmsn.pl --phage --format GFF3 --output {output.gff} {input.genome} 1> {log.stdout} 2> {log.errout}
-            echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
-        else
-            echo -e "[Phantom-Hook] SKIP | {rule} | {wildcards.genome} | Neither gms2.pl nor gmsn.pl found on PATH; writing stub GFF3" | tee {log.stdout}
-            echo "##gff-version 3" > {output.gff}
-        fi
-        """

@@ -38,12 +38,8 @@ include: "rules/qc.smk"
 include: "rules/reporting.smk"
 include: "rules/bundle.smk"
 
-# Primary per-sample target is the Pharos manifest; optionally append GeneMarkS GFF3 when enabled
+# Primary per-sample target is the Pharos manifest
 ALL_TARGETS = expand(str(OUTPUT_DIR / "{genome}" / "pharos_manifest.json"), genome=GENOMES)
-if config.get("settings", {}).get("genemarks", {}).get("enabled", False):
-    ALL_TARGETS.extend(
-        expand(str(OUTPUT_DIR / "{genome}" / "genemarks" / "genemarks.gff"), genome=GENOMES)
-    )
 
 rule all:
     input:

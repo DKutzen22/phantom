@@ -76,35 +76,3 @@ def test_resolve_inputs_and_samples(tmp_path):
     input_dir, samples = resolve_inputs_and_samples(Args())
     assert samples == ["phage_sample"]
     assert input_dir == tmp_path
-
-
-def test_prepare_run_config_preserves_genemarks(tmp_path):
-    custom_cfg = tmp_path / "custom.yaml"
-    custom_cfg.write_text(
-        "settings:\n"
-        "  genemarks:\n"
-        "    enabled: true\n"
-        "    mode: gms\n"
-    )
-    in_dir = tmp_path / "in"
-    out_dir = tmp_path / "out"
-    in_dir.mkdir()
-
-    parser = argparse.ArgumentParser()
-    add_arguments(parser)
-    args = parser.parse_args([
-        "-i", str(in_dir),
-        "-o", str(out_dir),
-        "-c", str(custom_cfg),
-        "-t", "6",
-        "-p", "genemarks",
-    ])
-    target_prog = resolve_target_program(args)
-    assert target_prog == "genemarks"
-
-    run_cfg_path = prepare_run_config(args, in_dir, out_dir, ["phage1"], target_prog)
-    data = json.loads(run_cfg_path.read_text())
-    assert data["settings"]["genemarks"]["enabled"] is True
-    assert data["settings"]["genemarks"]["mode"] == "gms"
-    assert data["threads"]["genemarks"] == 6
-    assert data["target_program"] == "genemarks"

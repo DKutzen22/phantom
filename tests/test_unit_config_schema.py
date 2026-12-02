@@ -54,21 +54,3 @@ def test_pharokka_settings_validation():
 
     with pytest.raises(ValidationError):
         BiologicalSettings(pharokka={"genetic_code": 99})
-
-
-def test_genemarks_config_schema():
-    cfg = PipelineConfig(
-        sample_ids=["phage1"],
-        directories=DirectoryConfig(input_dir="/tmp/in", output_dir="/tmp/out"),
-        target_program="genemarks",
-    )
-    assert cfg.threads.genemarks == 2
-    assert cfg.settings.genemarks.enabled is False
-    assert cfg.settings.genemarks.mode == "gms2"
-    assert cfg.target_program == "genemarks"
-
-    with pytest.raises(ValidationError):
-        ThreadAllocation(genemarks=0)
-
-    with pytest.raises(ValidationError):
-        BiologicalSettings(genemarks={"mode": "invalid_mode"})

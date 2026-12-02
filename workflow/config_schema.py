@@ -16,7 +16,6 @@ class ThreadAllocation(BaseModel):
     defense_finder: int = Field(default=2, ge=1)
     checkv: int = Field(default=2, ge=1)
     viral_verify: int = Field(default=2, ge=1)
-    genemarks: int = Field(default=2, ge=1)
 
 
 class DirectoryConfig(BaseModel):
@@ -36,7 +35,7 @@ class DatabaseConfig(BaseModel):
 
 
 class PharokkaSettings(BaseModel):
-    gene_predictor: Literal["phanotate", "prodigal"] = "phanotate"
+    gene_predictor: Literal["phanotate", "prodigal", "prodigal-gv", "pyrodigal-rv", "genbank"] = "phanotate"
     genetic_code: int = Field(default=11, ge=1, le=25)
     evalue: float = Field(default=1e-5, gt=0.0)
     meta_mode: bool = False
@@ -67,20 +66,12 @@ class QCSettings(BaseModel):
     seqkit: bool = True
 
 
-class GeneMarkSSettings(BaseModel):
-    """Configuration for optional GeneMarkS / GeneMarkS-2 gene calling."""
-
-    enabled: bool = False
-    mode: Literal["gms2", "gmsn", "gms"] = "gms2"
-
-
 class BiologicalSettings(BaseModel):
     pharokka: PharokkaSettings = Field(default_factory=PharokkaSettings)
     phold: PholdSettings = Field(default_factory=PholdSettings)
     phynteny: PhyntenySettings = Field(default_factory=PhyntenySettings)
     safety: SafetySettings = Field(default_factory=SafetySettings)
     qc: QCSettings = Field(default_factory=QCSettings)
-    genemarks: GeneMarkSSettings = Field(default_factory=GeneMarkSSettings)
 
 
 class NCBIConfig(BaseModel):
@@ -95,7 +86,7 @@ class PipelineConfig(BaseModel):
     database: DatabaseConfig = Field(default_factory=DatabaseConfig)
     ncbi: NCBIConfig = Field(default_factory=NCBIConfig)
     settings: BiologicalSettings = Field(default_factory=BiologicalSettings)
-    target_program: Literal["all", "pharokka", "phold", "phynteny", "qc", "safety", "genemarks"] = "all"
+    target_program: Literal["all", "pharokka", "phold", "phynteny", "qc", "safety"] = "all"
     device: Literal["cpu", "cuda", "auto"] = "auto"
 
     @model_validator(mode="after")
