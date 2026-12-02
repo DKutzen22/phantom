@@ -18,14 +18,14 @@ rule render_annotation_report:
         f"{ENV_DIR}/quarto.yaml",
     shell:
         r"""
-        mkdir -p $(dirname {output.html})
+        mkdir -p "$(dirname "{output.html}")"
 
-        quarto render {input.qmd} \
+        quarto render "{input.qmd}" \
           --to html \
-          --output {output.html} \
+          --output "{output.html}" \
           -P genome_id:{wildcards.genome} \
-          -P pharokka_tsv:{input.pharokka_tsv} \
-          -P phold_tsv:{input.phold_tsv} \
-          -P phynteny_tsv:{input.phynteny_tsv} \
-          > {log} 2>&1
+          -P "pharokka_tsv:{input.pharokka_tsv}" \
+          -P "phold_tsv:{input.phold_tsv}" \
+          -P "phynteny_tsv:{input.phynteny_tsv}" \
+          > "{log.stdout}" 2> "{log.errout}"
         """

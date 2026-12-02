@@ -20,13 +20,13 @@ rule bacphlip:
         f"{ENV_DIR}/bacphlip.yaml",
     shell:
         """
-        mkdir -p {output.outdir}
-        cp {input.genome} {output.input}
+        mkdir -p "{output.outdir}"
+        cp "{input.genome}" "{output.input}"
         bacphlip \
-        -i {output.input} \
+        -i "{output.input}" \
         -f \
-        1> {log.stdout} \
-        2> {log.errout}
+        1> "{log.stdout}" \
+        2> "{log.errout}"
         """
 
 rule install_defense_finder:
@@ -38,10 +38,10 @@ rule install_defense_finder:
         f"{ENV_DIR}/defense_finder.yaml",
     shell:
         """
-        mkdir -p {output.db}
+        mkdir -p "{output.db}"
         defense-finder update \
-        --models-dir {output.db} \
-        2> {log.errout}
+        --models-dir "{output.db}" \
+        2> "{log.errout}"
         """
 
 # Screen phage genomes for known anti-phage defense systems using DefenseFinder
@@ -60,12 +60,12 @@ rule defense_finder:
         f"{ENV_DIR}/defense_finder.yaml",
     shell:
         """
-        mkdir -p {output.outdir}
+        mkdir -p "{output.outdir}"
         defense-finder run \
-        {input.genome} \
+        "{input.genome}" \
         -w {threads} \
-        -o {output.outdir} \
-        --models-dir {input.db} \
-        1> {log.stdout} \
-        2> {log.errout}
+        -o "{output.outdir}" \
+        --models-dir "{input.db}" \
+        1> "{log.stdout}" \
+        2> "{log.errout}"
         """

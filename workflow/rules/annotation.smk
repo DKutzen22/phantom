@@ -19,10 +19,10 @@ rule pharokka_database:
         """
         echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
 
-        mkdir -p {output.db}
+        mkdir -p "{output.db}"
         pharokka install \
-        -o {output.db} \
-        2> {log.errout}
+        -o "{output.db}" \
+        2> "{log.errout}"
 
         echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
         """
@@ -64,17 +64,17 @@ rule pharokka:
         """
         echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
 
-        mkdir -p {output.outdir}
+        mkdir -p "{output.outdir}"
         pharokka run \
-        -i {input.genome} \
-        -o {output.outdir} \
+        -i "{input.genome}" \
+        -o "{output.outdir}" \
         -f \
-        -d {input.db} \
+        -d "{input.db}" \
         -g {params.gene_predictor} \
         --dnaapler \
         -t {threads} \
-        1> {log.stdout} \
-        2> {log.errout} 
+        1> "{log.stdout}" \
+        2> "{log.errout}"
 
         echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
         """
@@ -94,10 +94,10 @@ rule phold_database:
         """
         echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
 
-        mkdir -p {output.db}
+        mkdir -p "{output.db}"
         phold install \
-        -d {output.db} \
-        2> {log.errout} 
+        -d "{output.db}" \
+        2> "{log.errout}"
 
         echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
         """
@@ -152,16 +152,16 @@ rule phold:
         python -m phantom.workflow.scripts.emit_event start phold {wildcards.genome} {params.outdir} 2>/dev/null || true
         echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
 
-        mkdir -p {output.outdir}
+        mkdir -p "{output.outdir}"
         phold run \
-        -i {input.gbk} \
-        -o {output.outdir} \
+        -i "{input.gbk}" \
+        -o "{output.outdir}" \
         -t {threads} \
-        -d {input.db} \
+        -d "{input.db}" \
         -f \
         {params.device_flag} \
-        1> {log.stdout} \
-        2> {log.errout}
+        1> "{log.stdout}" \
+        2> "{log.errout}"
 
         python -m workflow.scripts.emit_event complete phold {wildcards.genome} {params.outdir} 2>/dev/null || \
         python -m phantom.workflow.scripts.emit_event complete phold {wildcards.genome} {params.outdir} 2>/dev/null || true
@@ -185,10 +185,10 @@ rule phynteny_database:
         """
         echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
 
-        mkdir -p {params.outdir}
+        mkdir -p "{params.outdir}"
         install_models \
-        -o {params.outdir} \
-        2> {log.errout}
+        -o "{params.outdir}" \
+        2> "{log.errout}"
 
         echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
         """
@@ -215,14 +215,14 @@ rule phynteny:
         """
         echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
 
-        mkdir -p {output.outdir}
+        mkdir -p "{output.outdir}"
         phynteny_transformer \
-        {input.gbk} \
-        -o {output.outdir} \
-        -m {input.db} \
+        "{input.gbk}" \
+        -o "{output.outdir}" \
+        -m "{input.db}" \
         -f \
-        1> {log.stdout} \
-        2> {log.errout}
+        1> "{log.stdout}" \
+        2> "{log.errout}"
 
         echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
         """

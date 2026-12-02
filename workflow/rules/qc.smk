@@ -20,10 +20,10 @@ rule seqkit:
         """
         echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
 
-        mkdir -p {output.outdir}
-        seqkit stats --tabular --all {input.genome} \
-        1> {output.file} \
-        2> {log.errout}
+        mkdir -p "{output.outdir}"
+        seqkit stats --tabular --all "{input.genome}" \
+        1> "{output.file}" \
+        2> "{log.errout}"
 
         echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
         """
@@ -41,10 +41,10 @@ rule checkv_database:
         """
         echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
 
-        mkdir -p {params.outdir}
+        mkdir -p "{params.outdir}"
         checkv download_database \
-        {params.outdir} \
-        2> {log.errout}
+        "{params.outdir}" \
+        2> "{log.errout}"
 
         echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
         """
@@ -75,10 +75,10 @@ rule checkv:
 
         export CHECKVDB="{input.db}"
 
-        mkdir -p {output.outdir}
+        mkdir -p "{output.outdir}"
         checkv end_to_end \
-        {input.genome} \
-        {output.outdir} \
+        "{input.genome}" \
+        "{output.outdir}" \
         -t {threads}
 
         echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
@@ -96,14 +96,14 @@ rule viral_verify_database:
         url = "https://ndownloader.figshare.com/files/17904323"
     shell:
         """
-        mkdir -p {params.outdir}
+        mkdir -p "{params.outdir}"
         wget \
-        -O {output.db} \
-        -P {params.outdir} \
+        -O "{output.db}" \
+        -P "{params.outdir}" \
         --tries=3 \
         --no-clobber \
-        {params.url} \
-        2> {log.errout}
+        "{params.url}" \
+        2> "{log.errout}"
         """
 
 # Classify viral vs. non-viral contigs using viralVerify HMM profiles
@@ -121,13 +121,13 @@ rule viral_verify:
         f"{ENV_DIR}/viral_verify.yaml",
     shell:
         """
-        mkdir -p {output.outdir}
+        mkdir -p "{output.outdir}"
         viralverify \
-        -f {input.genome} \
-        -o {output.outdir} \
-        --hmm {input.db} \
+        -f "{input.genome}" \
+        -o "{output.outdir}" \
+        --hmm "{input.db}" \
         -t {threads} \
-        2> {log.errout}
+        2> "{log.errout}"
         """
 
 # Placeholder rules reserved for future QC/classification integrations
