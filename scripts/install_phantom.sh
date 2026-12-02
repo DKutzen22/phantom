@@ -136,7 +136,7 @@ echo "[PHANTOM] Installing PHANTOM package into ${ENV_NAME}..."
 if [ ! -d "${INSTALL_DIR}/.git" ] && [ -z "${SETUPTOOLS_SCM_PRETEND_VERSION:-}" ]; then
   export SETUPTOOLS_SCM_PRETEND_VERSION="1.0.0"
 fi
-"${ENV_PIP}" install --no-deps -e "${INSTALL_DIR}"
+"${ENV_PIP}" install --no-deps --force-reinstall -e "${INSTALL_DIR}"
 
 # 5. Expose `phantom` and `snakemake` on PATH (~/.local/bin)
 LOCAL_BIN="${HOME}/.local/bin"
