@@ -509,9 +509,17 @@ def main():
 
     if not shutil.which("snakemake"):
         home = Path.home()
-        candidate_bins = []
-        for root_name in ("miniforge3", "miniconda3", "mambaforge", "anaconda3"):
-            root = home / root_name
+        candidate_bins = [home / ".local" / "bin"]
+        for root in (
+            home / "miniforge3",
+            home / "miniconda3",
+            home / "mambaforge",
+            home / "anaconda3",
+            home / ".conda",
+            Path("/opt/homebrew/Caskroom/miniforge/base"),
+            Path("/opt/homebrew/Caskroom/miniconda/base"),
+            Path("/opt/anaconda3"),
+        ):
             envs_dir = root / "envs"
             if envs_dir.is_dir():
                 candidate_bins.extend(sorted(envs_dir.glob("*/bin")))

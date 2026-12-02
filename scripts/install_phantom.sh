@@ -87,10 +87,10 @@ echo "[PHANTOM] Using Conda/Mamba: ${CONDA_BIN} (base: ${CONDA_BASE})"
 # 2. Create or verify the `phantom_env` environment
 ENV_NAME="phantom_env"
 ENV_DIR="${CONDA_BASE}/envs/${ENV_NAME}"
-if [ ! -x "${ENV_DIR}/bin/snakemake" ] || [ ! -x "${ENV_DIR}/bin/python" ]; then
-  echo "[PHANTOM] Creating '${ENV_NAME}' environment (Python >= 3.9, Snakemake, Pydantic, PyYAML, Rich)..."
+if [ ! -x "${ENV_DIR}/bin/snakemake" ] || [ ! -x "${ENV_DIR}/bin/python" ] || [ ! -x "${ENV_DIR}/bin/pip" ]; then
+  echo "[PHANTOM] Creating '${ENV_NAME}' environment (Python >= 3.9, pip, Snakemake, Pydantic, PyYAML, Rich)..."
   "${CONDA_BIN}" create -y -n "${ENV_NAME}" -c conda-forge -c bioconda \
-    "python>=3.9" "snakemake>=7.32.4" "pydantic>=2.0.0" "pyyaml" "rich"
+    "python>=3.9" "pip" "snakemake>=7.32.4" "pydantic>=2.0.0" "pyyaml" "rich"
 fi
 
 ENV_BIN="${ENV_DIR}/bin"
@@ -133,6 +133,9 @@ fi
 
 # 4. Install PHANTOM CLI into `phantom_env`
 echo "[PHANTOM] Installing PHANTOM package into ${ENV_NAME}..."
+if [ ! -d "${INSTALL_DIR}/.git" ] && [ -z "${SETUPTOOLS_SCM_PRETEND_VERSION:-}" ]; then
+  export SETUPTOOLS_SCM_PRETEND_VERSION="1.0.0"
+fi
 "${ENV_PIP}" install --no-deps -e "${INSTALL_DIR}"
 
 # 5. Expose `phantom` and `snakemake` on PATH (~/.local/bin)
@@ -143,9 +146,9 @@ ln -sf "${ENV_BIN}/snakemake" "${LOCAL_BIN}/snakemake"
 
 PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
 for rc_file in "${HOME}/.zshrc" "${HOME}/.bashrc" "${HOME}/.profile"; do
-  if [ -f "${rc_file}" ] || [ "${OS_NAME}" = "Darwin" -a "${rc_file}" = "${HOME}/.zshrc" ] || [ "${OS_NAME}" = "Linux" -a "${rc_file}" = "${HOME}/.bashrc" ]; then
+  if [ -f "${rc_file}" ] || { [ "${OS_NAME}" = "Darwin" ] && [ "${rc_file}" = "${HOME}/.zshrc" ]; } || { [ "${OS_NAME}" = "Linux" ] && [ "${rc_file}" = "${HOME}/.bashrc" ]; }; then
     if ! grep -qsF '.local/bin' "${rc_file}" 2>/dev/null; then
-      printf '\n# Added by PHANTOM installer\n%s\n' "${PATH_LINE}" >> "${rc_file}"
+      printf '\n# Added by PHANTOM installer\n%s\n' "${PATH_LINE}" >> "${rc_file}" || true
     fi
   fi
 done
