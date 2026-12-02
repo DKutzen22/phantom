@@ -500,7 +500,57 @@ def run_program(args, snakemake_flags):
 
     sys.exit(process.returncode)
 
+def _find_phantom_python():
+    """Locate a Python interpreter that has both pydantic and snakemake available."""
+    home = Path.home()
+    repo_root = Path(__file__).resolve().parent.parent
+    candidates = [
+        repo_root / ".venv" / "bin" / "python",
+        repo_root / ".venv" / "Scripts" / "python.exe",
+    ]
+    for root in (
+        home / "miniforge3",
+        home / "miniconda3",
+        home / "mambaforge",
+        home / "anaconda3",
+        home / ".conda",
+        home / "opt" / "miniforge3",
+        home / "opt" / "miniconda3",
+        home / "opt" / "anaconda3",
+        Path("/opt/homebrew/Caskroom/miniforge/base"),
+        Path("/opt/homebrew/Caskroom/miniconda/base"),
+        Path("/opt/miniforge3"),
+        Path("/opt/miniconda3"),
+        Path("/opt/anaconda3"),
+    ):
+        for env_name in ("phantom_env", "snakemake"):
+            candidates.append(root / "envs" / env_name / "bin" / "python")
+        envs_dir = root / "envs"
+        if envs_dir.is_dir():
+            candidates.extend(sorted(envs_dir.glob("*/bin/python")))
+        candidates.append(root / "bin" / "python")
+    for py in candidates:
+        if py.is_file() and os.access(py, os.X_OK) and (py.parent / "snakemake").is_file():
+            return py
+    return None
+
+
 def main():
+    # If launched with a bare system Python (e.g. macOS CommandLineTools) lacking pydantic/snakemake,
+    # transparently re-exec into the PHANTOM/Snakemake environment Python.
+    if os.environ.get("PHANTOM_REEXEC") != "1":
+        try:
+            import pydantic  # noqa: F401
+            has_pydantic = True
+        except ImportError:
+            has_pydantic = False
+        if not has_pydantic or not shutil.which("snakemake"):
+            alt_py = _find_phantom_python()
+            if alt_py is not None and str(alt_py.resolve()) != str(Path(sys.executable).resolve()):
+                os.environ["PHANTOM_REEXEC"] = "1"
+                os.environ["PATH"] = f"{alt_py.parent}{os.pathsep}{os.environ.get('PATH', '')}"
+                os.execv(str(alt_py), [str(alt_py), "-m", "UI.cli", *sys.argv[1:]])
+
     # Ensure current python env's bin directory (and common conda/homebrew bins for GUI launches) are in PATH
     current_bin = Path(sys.executable).parent
     env_path = os.environ.get("PATH", "")
