@@ -9,9 +9,9 @@ DefenseFinder (bacterial anti-phage defense system detection).
 # because bacphlip writes output files alongside the input path.
 rule bacphlip:
     input:
-        genome = f"{INPUT_DIR}/{{genome}}.fasta",
+        genome = get_genome_fasta,
     output:
-        outdir = directory(f"Output/{{genome}}/bacphlip"),
+        outdir = directory(f"{OUTPUT_DIR}/{{genome}}/bacphlip"),
         input = f"{OUTPUT_DIR}/{{genome}}/bacphlip/{{genome}}.fasta",
     log:
         stdout = f"{OUTPUT_DIR}/{{genome}}/bacphlip/bacphlip.log",
@@ -47,7 +47,7 @@ rule install_defense_finder:
 # Screen phage genomes for known anti-phage defense systems using DefenseFinder
 rule defense_finder:
     input:
-        genome = f"{INPUT_DIR}/{{genome}}.fasta",
+        genome = get_genome_fasta,
         db = rules.install_defense_finder.output.db,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/defense_finder"),

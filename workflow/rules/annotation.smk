@@ -26,7 +26,7 @@ def _resolve_tool_db(tool_name: str) -> str:
 # Run Pharokka with --dnaapler reorientation; produces pharokka.gbk used by phold and phynteny
 rule pharokka:
     input:
-        genome = f"{INPUT_DIR}/{{genome}}.fasta",
+        genome = get_genome_fasta,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/pharokka"),
         agn_gff = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_aragorn.gff",
@@ -206,7 +206,11 @@ rule phynteny_all:
 # Convenience target aggregating Phold and Phynteny outputs for a genome
 rule phold_phynteny:
     input:
-        expand("Output/{{genome}}/phynteny"),
-        expand("Output/{{genome}}/phold")
+        phynteny = f"{OUTPUT_DIR}/{{genome}}/phynteny",
+        phold = f"{OUTPUT_DIR}/{{genome}}/phold",
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phold_phynteny")
+    shell:
+        """
+        mkdir -p "{output.outdir}"
+        """

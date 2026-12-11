@@ -8,7 +8,7 @@ viral contig classification (viralVerify), and placeholder stubs for future tool
 # Compute sequence length, GC%, and basic FASTA statistics via seqkit
 rule seqkit:
     input:
-        genome = f"{INPUT_DIR}/{{genome}}.fasta",
+        genome = get_genome_fasta,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/seqkit"),
         file = f"{OUTPUT_DIR}/{{genome}}/seqkit/seqkit.tsv",
@@ -52,14 +52,8 @@ rule checkv_database:
 # Assess phage genome completeness, contamination, and provirus boundaries via CheckV
 rule checkv:
     input:
-        genome = f"{INPUT_DIR}/{{genome}}.fasta",
+        genome = get_genome_fasta,
         db = rules.checkv_database.output.db,
-        genomes_tsv = f"{OUTPUT_DIR}/{{genome}}/checkv/complete_genomes.tsv",
-        comp_tsv = f"{OUTPUT_DIR}/{{genome}}/checkv/completeness.tsv",
-        cont_tsv = f"{OUTPUT_DIR}/{{genome}}/checkv/contamination.tsv",
-        provirus_fna = f"{OUTPUT_DIR}/{{genome}}/checkv/provirus.fna",
-        quality_tsv = f"{OUTPUT_DIR}/{{genome}}/checkv/quality.tsv",
-        virus_fna = f"{OUTPUT_DIR}/{{genome}}/checkv/virus.fna",
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/checkv"),
     threads:
@@ -99,7 +93,6 @@ rule viral_verify_database:
         mkdir -p "{params.outdir}"
         wget \
         -O "{output.db}" \
-        -P "{params.outdir}" \
         --tries=3 \
         --no-clobber \
         "{params.url}" \
@@ -109,7 +102,7 @@ rule viral_verify_database:
 # Classify viral vs. non-viral contigs using viralVerify HMM profiles
 rule viral_verify:
     input:
-        genome = f"{INPUT_DIR}/{{genome}}.fasta",
+        genome = get_genome_fasta,
         db = rules.viral_verify_database.output.db,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/viral_verify"),

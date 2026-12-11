@@ -30,6 +30,17 @@ else:
     GENOMES = glob_wildcards(str(INPUT_DIR / "{genome}.fasta")).genome
     if not GENOMES:
         GENOMES = glob_wildcards(str(INPUT_DIR / "{genome}.fa")).genome
+    if not GENOMES:
+        GENOMES = glob_wildcards(str(INPUT_DIR / "{genome}.fna")).genome
+
+
+def get_genome_fasta(wildcards):
+    """Resolve the input FASTA path for a genome across .fasta, .fa, and .fna."""
+    for ext in ("fasta", "fa", "fna"):
+        candidate = INPUT_DIR / f"{wildcards.genome}.{ext}"
+        if candidate.exists():
+            return str(candidate)
+    return str(INPUT_DIR / f"{wildcards.genome}.fasta")
 
 # Include modular rule definitions for each pipeline stage
 include: "rules/annotation.smk"
