@@ -32,7 +32,7 @@ From: mambaorg/micromamba:1.5.8-lunar
         python=3.10 \
         snakemake>=7.32.4 \
         pharokka=1.10.1 \
-        "mmseqs2<19" \
+        "mmseqs2=18.*" \
         phold=1.3.0 \
         phynteny_transformer=0.1.3 \
         defense-finder=1.2.0 \

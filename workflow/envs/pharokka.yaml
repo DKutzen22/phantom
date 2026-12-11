@@ -4,4 +4,4 @@ channels:
   - bioconda
 dependencies:
   - pharokka=1.10.1
-  - mmseqs2<19
+  - mmseqs2=18.*
