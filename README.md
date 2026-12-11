@@ -44,7 +44,24 @@ conda activate phantom_env
 
 # Install the PHANTOM CLI wrapper in editable mode from the phantom/ directory
 pip install -e .
+
+# Provision the versioned reference database bundle (pharokka, phold, phynteny)
+phantom db install
 ```
+
+### Reference Databases (`phantom db install`)
+
+PHANTOM uses a pre-built, checksum-verified `.tar.zst` database bundle hosted on Cloudflare R2 (`https://db.kutzen.org/phantom`) containing `pharokka/`, `phold/` (with pre-cached ProstT5 weights and padded Foldseek DB), `phynteny/`, and `manifest.json`:
+
+```bash
+# Default install into workflow/databases/v1.0.0/
+phantom db install
+
+# Custom database directory or version
+phantom db install --db-dir /shared/phantom_db --db-version v1.0.0
+```
+
+Provisioning is decoupled from Snakemake compute rules: downloads are staged into a temporary `.staging_<version>_<pid>` directory, verified against `.sha256` before extraction, validated, and atomically swapped into `<db_dir>/<db_version>/`.
 
 ---
 
@@ -125,21 +142,25 @@ For each sample `<genome>`, outputs are written under `<output_dir>/<genome>/`:
 
 ## Container & Cluster Execution
 
-### Apptainer / Singularity ([`phantom.def`](phantom.def))
+### Apptainer / Singularity ([`containers/phantom.def`](containers/phantom.def))
 
-[`phantom.def`](phantom.def) builds an all-in-one container from `mambaorg/micromamba:1.5.8-lunar` with `snakemake>=7.32.4`, `pharokka=1.10.1`, `phold=1.3.0`, `phynteny_transformer=0.1.3`, `defense-finder=1.2.0`, `checkv=1.5.0`, `viralverify=1.1`, `seqkit>=2.5.0`, `pydantic>=2.0.0`, and `pytorch-gpu`:
+[`containers/phantom.def`](containers/phantom.def) builds an all-in-one container from `mambaorg/micromamba:1.5.8-lunar` with `snakemake>=7.32.4`, `pharokka=1.10.1`, `phold=1.3.0`, `phynteny_transformer=0.1.3`, `defense-finder=1.2.0`, `checkv=1.5.0`, `viralverify=1.1`, `seqkit>=2.5.0`, `pydantic>=2.0.0`, and `pytorch-gpu`:
 
 ```bash
-apptainer build phantom.sif phantom.def
-apptainer run --nv phantom.sif -i Input/phage.fasta -o Output -t 8
+apptainer build phantom.sif containers/phantom.def
+apptainer run --nv --bind workflow/databases:/databases:ro phantom.sif -i Input/phage.fasta -o Output -t 8
 ```
 
-### SLURM Cluster Profile ([`workflow/profiles/slurm/config.v8+.yaml`](workflow/profiles/slurm/config.v8+.yaml))
+### Offline HPC & SLURM Cluster Execution ([`workflow/profiles/slurm/config.v8+.yaml`](workflow/profiles/slurm/config.v8+.yaml))
 
-Use `-e slurm` (or `--profile workflow/profiles/slurm/config.v8+.yaml`) to submit jobs to SLURM with GPU resource requests configured for `phold` and `phynteny`:
+Because `pharokka`, `phold`, and `phynteny` consume pre-provisioned databases from `<db_dir>/<db_version>/` with `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` set for `phold`, compute nodes never require internet access:
+
+1. Run `phantom db install --db-dir /shared/phantom_db` once on a login/data-transfer node.
+2. Point `database.db_dir` in a custom config file to `/shared/phantom_db` (or bind-mount it read-only in Apptainer/Singularity via `--bind /shared/phantom_db:/shared/phantom_db:ro`).
+3. Submit jobs to SLURM (`-e slurm` or `--profile workflow/profiles/slurm/config.v8+.yaml`):
 
 ```bash
-phantom -i Input/ -o Output --profile workflow/profiles/slurm/config.v8+.yaml
+phantom -i Input/ -o Output -c custom_config.yaml --profile workflow/profiles/slurm/config.v8+.yaml
 ```
 
 ---

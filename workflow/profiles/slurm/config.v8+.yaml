@@ -7,6 +7,8 @@ keep-going: true
 rerun-incomplete: true
 latency-wait: 60
 retries: 2
+# Bind-mount pre-provisioned databases read-only when running with Apptainer/Singularity
+apptainer-args: "--bind workflow/databases:workflow/databases:ro"
 
 # Global default compute node allocation
 default-resources:

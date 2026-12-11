@@ -6,6 +6,8 @@ use-conda: true
 conda-frontend: mamba
 keep-going: true
 retries: 3                   # SLURM nodes fail often, higher retries are safer
+# Bind-mount pre-provisioned databases read-only when running with Apptainer/Singularity
+singularity-args: "--bind workflow/databases:workflow/databases:ro"
 
 default-resources:
   - slurm_partition: "standard" # The default queue name on the SLURM cluster
