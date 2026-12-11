@@ -30,6 +30,7 @@ ENTER/
 .snakemake/
 workflow/databases/*
 Input/*.fasta
+Input/extra/
 Output/*
 logs/*
 .prt
