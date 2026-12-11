@@ -9,6 +9,7 @@ cores: 4                     # Safe default for local execution
 
 # --- Error Handling & Logging ---
 keep-going: true             # If one phage genome fails, continue processing the others
+rerun-incomplete: true       # Automatically clean up and re-run incomplete outputs from interrupted jobs
 restart-times: 1             # If a job fails (e.g., download timeout), try exactly one more time
 printshellcmds: true         # Ensure bash commands are sent to our phantom_run.log file
 
