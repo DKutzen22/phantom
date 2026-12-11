@@ -7,11 +7,12 @@ set -euo pipefail
 # and `snakemake` on PATH (~/.local/bin).
 #
 # Usage:
-#   bash scripts/install_phantom.sh [--dir PATH] [--repo OWNER/REPO] [--skip-download]
+#   bash scripts/install_phantom.sh [--dir PATH] [--repo OWNER/REPO] [--skip-download] [--skip-db-install]
 
 REPO="DKutzen22/phantom"
 INSTALL_DIR="${PHANTOM_INSTALL_DIR:-${HOME}/.local/share/phantom}"
 SKIP_DOWNLOAD=0
+SKIP_DB_INSTALL=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -25,6 +26,10 @@ while [ $# -gt 0 ]; do
       ;;
     --skip-download)
       SKIP_DOWNLOAD=1
+      shift
+      ;;
+    --skip-db-install)
+      SKIP_DB_INSTALL=1
       shift
       ;;
     *)
@@ -88,9 +93,9 @@ echo "[PHANTOM] Using Conda/Mamba: ${CONDA_BIN} (base: ${CONDA_BASE})"
 ENV_NAME="phantom_env"
 ENV_DIR="${CONDA_BASE}/envs/${ENV_NAME}"
 if [ ! -x "${ENV_DIR}/bin/snakemake" ] || [ ! -x "${ENV_DIR}/bin/python" ] || [ ! -x "${ENV_DIR}/bin/pip" ]; then
-  echo "[PHANTOM] Creating '${ENV_NAME}' environment (Python >= 3.9, pip, Snakemake, Pydantic, PyYAML, Rich)..."
+  echo "[PHANTOM] Creating '${ENV_NAME}' environment (Python >= 3.9, pip, Snakemake, Pydantic, PyYAML, Rich, zstandard)..."
   "${CONDA_BIN}" create -y -n "${ENV_NAME}" -c conda-forge -c bioconda \
-    "python>=3.9" "pip" "snakemake>=7.32.4" "pydantic>=2.0.0" "pyyaml" "rich"
+    "python>=3.9" "pip" "snakemake>=7.32.4" "pydantic>=2.0.0" "pyyaml" "rich" "zstandard"
 fi
 
 ENV_BIN="${ENV_DIR}/bin"
@@ -153,7 +158,16 @@ for rc_file in "${HOME}/.zshrc" "${HOME}/.bashrc" "${HOME}/.profile"; do
   fi
 done
 
+# 6. Provision PHANTOM reference databases (pharokka, phold, phynteny)
+if [ "${SKIP_DB_INSTALL}" -eq 0 ]; then
+  echo "[PHANTOM] Provisioning reference databases into ${INSTALL_DIR}/workflow/databases..."
+  (cd "${INSTALL_DIR}" && PATH="${ENV_BIN}:${PATH}" "${ENV_BIN}/phantom" db install --db-dir "${INSTALL_DIR}/workflow/databases")
+else
+  echo "[PHANTOM] Skipping database installation (--skip-db-install)."
+fi
+
 echo "[PHANTOM] Installed successfully!"
-echo "[PHANTOM]   Location: ${INSTALL_DIR}"
-echo "[PHANTOM]   CLI:      ${LOCAL_BIN}/phantom"
-echo "[PHANTOM]   Snakemake:${LOCAL_BIN}/snakemake"
+echo "[PHANTOM]   Location:  ${INSTALL_DIR}"
+echo "[PHANTOM]   CLI:       ${LOCAL_BIN}/phantom"
+echo "[PHANTOM]   Snakemake: ${LOCAL_BIN}/snakemake"
+echo "[PHANTOM]   Databases: ${INSTALL_DIR}/workflow/databases"
