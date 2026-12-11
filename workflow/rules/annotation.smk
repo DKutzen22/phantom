@@ -1,37 +1,32 @@
 """
 Phage genome structural and functional annotation rules.
 
-Covers database installation and per-sample execution for:
+Covers per-sample execution using pre-provisioned versioned databases
+(`<db_dir>/<db_version>/{pharokka,phold,phynteny}`) for:
 - Pharokka (gene calling, tRNA/CRISPR/VFDB/CARD annotation, dnaapler reorientation)
 - Phold (ProstT5 3Di structural homology annotation with GPU/CPU auto-detection)
 - Phynteny (synteny-based transformer functional annotation)
 """
+from pathlib import Path
 
-# Install Pharokka reference databases into the configured database directory
-rule pharokka_database:
-    output:
-        db = directory(config["database"]["pharokka"]),
-    log:
-        errout = f"{LOG_DIR}/pharokka/install_databases.log",
-    conda:
-        f"{ENV_DIR}/pharokka.yaml",
-    shell:
-        """
-        echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
 
-        mkdir -p "{output.db}"
-        pharokka install \
-        -o "{output.db}" \
-        2> "{log.errout}"
+def _resolve_tool_db(tool_name: str) -> str:
+    """Resolve a tool's pre-provisioned database path from config."""
+    db_cfg = config.get("database", {})
+    explicit = db_cfg.get(tool_name)
+    if explicit:
+        return str(explicit)
+    db_dir = db_cfg.get("db_dir", "workflow/databases")
+    db_version = db_cfg.get("db_version", "v1.0.0")
+    if not str(db_version).startswith("v"):
+        db_version = f"v{db_version}"
+    return str(Path(db_dir) / db_version / tool_name)
 
-        echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
-        """
 
 # Run Pharokka with --dnaapler reorientation; produces pharokka.gbk used by phold and phynteny
 rule pharokka:
     input:
         genome = f"{INPUT_DIR}/{{genome}}.fasta",
-        db = rules.pharokka_database.output.db,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/pharokka"),
         agn_gff = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka_aragorn.gff",
@@ -54,6 +49,7 @@ rule pharokka:
     threads:
         config["threads"]["pharokka"],
     params:
+        db = _resolve_tool_db("pharokka"),
         gene_predictor = lambda wildcards: config.get("settings", {}).get("pharokka", {}).get("gene_predictor", "phanotate"),
     log:
         stdout = f"{OUTPUT_DIR}/{{genome}}/pharokka/pharokka.log",
@@ -64,12 +60,17 @@ rule pharokka:
         """
         echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
 
+        if [ ! -d "{params.db}" ]; then
+            echo "[ERROR] Pharokka database not found at '{params.db}'. Run 'phantom db install' first." >&2
+            exit 1
+        fi
+
         mkdir -p "{output.outdir}"
         pharokka run \
         -i "{input.genome}" \
         -o "{output.outdir}" \
         -f \
-        -d "{input.db}" \
+        -d "{params.db}" \
         -g {params.gene_predictor} \
         --dnaapler \
         -t {threads} \
@@ -82,25 +83,6 @@ rule pharokka:
 rule pharokka_all:
     input:
         expand(f"{OUTPUT_DIR}/{{genome}}/pharokka", genome=GENOMES),
-
-rule phold_database:
-    output:
-        db = directory(config["database"]["phold"]),
-    log:
-        errout = f"{LOG_DIR}/phold/install_databases.log",
-    conda:
-        f"{ENV_DIR}/phold.yaml",
-    shell:
-        """
-        echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
-
-        mkdir -p "{output.db}"
-        phold install \
-        -d "{output.db}" \
-        2> "{log.errout}"
-
-        echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
-        """
 
 def get_phold_device_flag(wildcards, config):
     """
@@ -126,7 +108,6 @@ def get_phold_device_flag(wildcards, config):
 rule phold:
     input:
         gbk = rules.pharokka.output.gbk,
-        db = rules.phold_database.output.db,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phold"),
         struct = f"{OUTPUT_DIR}/{{genome}}/phold/phold_3di.fasta",
@@ -139,6 +120,7 @@ rule phold:
     threads:
         config["threads"]["phold"],
     params:
+        db = _resolve_tool_db("phold"),
         device_flag = lambda wildcards: get_phold_device_flag(wildcards, config),
         outdir = f"{OUTPUT_DIR}/{{genome}}",
     log:
@@ -152,12 +134,17 @@ rule phold:
         python -m phantom.workflow.scripts.emit_event start phold {wildcards.genome} {params.outdir} 2>/dev/null || true
         echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
 
+        if [ ! -d "{params.db}" ]; then
+            echo "[ERROR] Phold database not found at '{params.db}'. Run 'phantom db install' first." >&2
+            exit 1
+        fi
+
         mkdir -p "{output.outdir}"
-        phold run \
+        HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 phold run \
         -i "{input.gbk}" \
         -o "{output.outdir}" \
         -t {threads} \
-        -d "{input.db}" \
+        -d "{params.db}" \
         -f \
         {params.device_flag} \
         1> "{log.stdout}" \
@@ -172,32 +159,10 @@ rule phold_all:
     input:
         expand(f"{OUTPUT_DIR}/{{genome}}/phold", genome=GENOMES),
 
-rule phynteny_database:
-    output:
-        db = directory(config["database"]["phynteny"]),
-    log:
-        errout = f"{LOG_DIR}/phynteny/install_databases.log",
-    conda:
-        f"{ENV_DIR}/phynteny.yaml",
-    params:
-        outdir = subpath(output.db, parent=True),
-    shell:
-        """
-        echo -e "[Phantom-Hook] START | {rule} | database | Installing {rule}..."
-
-        mkdir -p "{params.outdir}"
-        install_models \
-        -o "{params.outdir}" \
-        2> "{log.errout}"
-
-        echo -e "[Phantom-Hook] COMPLETE | {rule} | database | {rule} Installed"
-        """
-
 # Run Phynteny transformer synteny-based annotation on Pharokka's GenBank output
 rule phynteny:
     input:
         gbk = rules.pharokka.output.gbk,
-        db = rules.phynteny_database.output.db,
     output:
         outdir = directory(f"{OUTPUT_DIR}/{{genome}}/phynteny"),
         fasta = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.fasta",
@@ -206,6 +171,8 @@ rule phynteny:
         final_txt = f"{OUTPUT_DIR}/{{genome}}/phynteny/skipped_genomes.txt",
     threads:
         config["threads"]["phynteny"],
+    params:
+        db = _resolve_tool_db("phynteny"),
     log:
         stdout = f"{OUTPUT_DIR}/{{genome}}/phynteny/phynteny.log",
         errout = f"{LOG_DIR}/phynteny/{{genome}}.log",
@@ -215,11 +182,16 @@ rule phynteny:
         """
         echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
 
+        if [ ! -d "{params.db}" ]; then
+            echo "[ERROR] Phynteny models not found at '{params.db}'. Run 'phantom db install' first." >&2
+            exit 1
+        fi
+
         mkdir -p "{output.outdir}"
         phynteny_transformer \
         "{input.gbk}" \
         -o "{output.outdir}" \
-        -m "{input.db}" \
+        -m "{params.db}" \
         -f \
         1> "{log.stdout}" \
         2> "{log.errout}"

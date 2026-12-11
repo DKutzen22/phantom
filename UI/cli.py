@@ -170,6 +170,113 @@ def add_arguments(parser):
         help="Run Phynteny"
     )
 
+
+def build_db_parser() -> argparse.ArgumentParser:
+    """Build the argument parser for `phantom db ...` subcommands."""
+    db_parser = argparse.ArgumentParser(
+        prog="phantom db",
+        description="Manage PHANTOM reference databases."
+    )
+    subparsers = db_parser.add_subparsers(dest="db_action", required=True)
+
+    install_parser = subparsers.add_parser(
+        "install",
+        help="Download, verify, and atomically install the PHANTOM database bundle."
+    )
+    install_parser.add_argument(
+        "--db-dir",
+        default=None,
+        help="Target base directory for databases (default: from config.yaml or workflow/databases)"
+    )
+    install_parser.add_argument(
+        "--db-version",
+        default=None,
+        help="Database bundle version tag, e.g. v1.0.0 (default: from config.yaml or v1.0.0)"
+    )
+    install_parser.add_argument(
+        "--db-base-url",
+        default=None,
+        help="Mirror base URL (default: from config.yaml or https://db.kutzen.org/phantom)"
+    )
+    install_parser.add_argument(
+        "-c", "--configfile",
+        default=None,
+        help="Optional custom YAML/JSON config file specifying database settings."
+    )
+    install_parser.add_argument(
+        "-f", "--force",
+        action="store_true",
+        help="Re-download and atomically replace an existing database version."
+    )
+    install_parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Suppress progress output."
+    )
+    return db_parser
+
+
+def _load_database_defaults(configfile: str | None = None) -> dict:
+    """Load database settings from baseline config.yaml merged with optional configfile."""
+    merged: dict = {}
+    base_config_path = BASE_DIR / "workflow" / "config.yaml"
+    if base_config_path.exists():
+        import yaml
+        with open(base_config_path, "r", encoding="utf-8") as f:
+            merged = yaml.safe_load(f) or {}
+
+    if configfile:
+        custom_path = Path(configfile)
+        if custom_path.exists():
+            import yaml
+            with open(custom_path, "r", encoding="utf-8") as f:
+                custom = yaml.safe_load(f) or {}
+            if isinstance(custom.get("database"), dict):
+                merged.setdefault("database", {}).update(custom["database"])
+
+    return merged.get("database", {}) if isinstance(merged.get("database"), dict) else {}
+
+
+def run_db_command(argv: list[str]) -> int:
+    """Execute `phantom db ...` subcommands and return an exit code."""
+    try:
+        from phantom.workflow.scripts.db_installer import (
+            DEFAULT_DB_BASE_URL,
+            DEFAULT_DB_DIR,
+            DEFAULT_DB_VERSION,
+            install_databases,
+        )
+    except ImportError:
+        from workflow.scripts.db_installer import (
+            DEFAULT_DB_BASE_URL,
+            DEFAULT_DB_DIR,
+            DEFAULT_DB_VERSION,
+            install_databases,
+        )
+
+    parser = build_db_parser()
+    args = parser.parse_args(argv)
+
+    if args.db_action == "install":
+        db_cfg = _load_database_defaults(args.configfile)
+        db_dir = args.db_dir or db_cfg.get("db_dir", DEFAULT_DB_DIR)
+        db_version = args.db_version or db_cfg.get("db_version", DEFAULT_DB_VERSION)
+        db_base_url = args.db_base_url or db_cfg.get("db_base_url", DEFAULT_DB_BASE_URL)
+        try:
+            install_databases(
+                db_dir=db_dir,
+                db_version=db_version,
+                db_base_url=db_base_url,
+                force=args.force,
+                quiet=args.quiet,
+            )
+            return 0
+        except Exception as exc:
+            print(f"[ERROR] Database installation failed: {exc}", file=sys.stderr)
+            return 1
+
+    return 1
+
 def resolve_target_program(args) -> str:
     """
     Resolves the program target based on new or legacy flags.
@@ -536,6 +643,9 @@ def _find_phantom_python():
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "db":
+        sys.exit(run_db_command(sys.argv[2:]))
+
     # If launched with a bare system Python (e.g. macOS CommandLineTools) lacking pydantic/snakemake,
     # transparently re-exec into the PHANTOM/Snakemake environment Python.
     if os.environ.get("PHANTOM_REEXEC") != "1":

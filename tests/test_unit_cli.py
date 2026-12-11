@@ -5,10 +5,12 @@ from pathlib import Path
 import pytest
 from phantom.UI.cli import (
     add_arguments,
+    build_db_parser,
     should_suppress_animation,
     resolve_inputs_and_samples,
     resolve_target_program,
     prepare_run_config,
+    run_db_command,
 )
 
 def test_cli_argument_parsing():
@@ -76,3 +78,38 @@ def test_resolve_inputs_and_samples(tmp_path):
     input_dir, samples = resolve_inputs_and_samples(Args())
     assert samples == ["phage_sample"]
     assert input_dir == tmp_path
+
+
+def test_db_install_cli_parsing_and_dispatch(tmp_path, monkeypatch):
+    parser = build_db_parser()
+    args = parser.parse_args([
+        "install",
+        "--db-dir", str(tmp_path),
+        "--db-version", "v1.0.0",
+        "--db-base-url", "https://db.kutzen.org/phantom",
+        "--force",
+        "--quiet",
+    ])
+    assert args.db_action == "install"
+    assert args.db_dir == str(tmp_path)
+    assert args.db_version == "v1.0.0"
+    assert args.force is True
+    assert args.quiet is True
+
+    called = {}
+
+    def fake_install_databases(**kwargs):
+        called.update(kwargs)
+        return tmp_path / "v1.0.0"
+
+    monkeypatch.setattr("phantom.workflow.scripts.db_installer.install_databases", fake_install_databases)
+    rc = run_db_command([
+        "install",
+        "--db-dir", str(tmp_path),
+        "--db-version", "v1.0.0",
+        "--quiet",
+    ])
+    assert rc == 0
+    assert called["db_dir"] == str(tmp_path)
+    assert called["db_version"] == "v1.0.0"
+    assert called["quiet"] is True

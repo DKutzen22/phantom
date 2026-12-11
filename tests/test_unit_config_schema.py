@@ -20,6 +20,20 @@ def test_pipeline_config_defaults():
     assert cfg.settings.pharokka.gene_predictor == "phanotate"
     assert cfg.device == "auto"
     assert cfg.settings.phold.device == "auto"
+    assert cfg.database.db_dir == "workflow/databases"
+    assert cfg.database.db_version == "v1.0.0"
+    assert cfg.database.db_base_url == "https://db.kutzen.org/phantom"
+    assert cfg.database.pharokka == "workflow/databases/v1.0.0/pharokka"
+    assert cfg.database.phold == "workflow/databases/v1.0.0/phold"
+    assert cfg.database.phynteny == "workflow/databases/v1.0.0/phynteny"
+
+
+def test_database_config_version_resolution():
+    db_cfg = DatabaseConfig(db_dir="/data/phantom_db", db_version="1.2.0")
+    assert db_cfg.db_version == "v1.2.0"
+    assert db_cfg.pharokka == "/data/phantom_db/v1.2.0/pharokka"
+    assert db_cfg.phold == "/data/phantom_db/v1.2.0/phold"
+    assert db_cfg.phynteny == "/data/phantom_db/v1.2.0/phynteny"
 
 def test_pipeline_config_device_cascade():
     cfg = PipelineConfig(

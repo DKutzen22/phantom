@@ -26,12 +26,35 @@ class DirectoryConfig(BaseModel):
 
 
 class DatabaseConfig(BaseModel):
-    pharokka: str = Field(default="workflow/databases/pharokka")
-    phold: str = Field(default="workflow/databases/phold")
-    phynteny: str = Field(default="workflow/databases/phynteny/models")
+    db_dir: str = Field(default="workflow/databases")
+    db_version: str = Field(default="v1.0.0")
+    db_base_url: str = Field(default="https://db.kutzen.org/phantom")
+    pharokka: Optional[str] = Field(default=None)
+    phold: Optional[str] = Field(default=None)
+    phynteny: Optional[str] = Field(default=None)
     defense_finder: str = Field(default="workflow/databases/defense_finder")
     checkv: str = Field(default="workflow/databases/checkv/checkv-db-v1.5")
     viral_verify: str = Field(default="workflow/databases/viral_verify/nbc_hmms.hmm.gz")
+
+    @field_validator("db_version")
+    @classmethod
+    def validate_db_version(cls, value: str) -> str:
+        ver = value.strip()
+        if not ver.startswith("v"):
+            ver = f"v{ver}"
+        return ver
+
+    @model_validator(mode="after")
+    def resolve_versioned_tool_paths(self) -> "DatabaseConfig":
+        """Resolve pharokka, phold, and phynteny paths under `<db_dir>/<db_version>/`."""
+        version_root = Path(self.db_dir) / self.db_version
+        if self.pharokka is None:
+            self.pharokka = str(version_root / "pharokka")
+        if self.phold is None:
+            self.phold = str(version_root / "phold")
+        if self.phynteny is None:
+            self.phynteny = str(version_root / "phynteny")
+        return self
 
 
 class PharokkaSettings(BaseModel):

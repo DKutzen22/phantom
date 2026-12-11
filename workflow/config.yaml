@@ -19,9 +19,9 @@ directories:
   
 # Local database installation paths for annotation, QC, and safety tools
 database:
-  pharokka: "workflow/databases/pharokka"
-  phold: "workflow/databases/phold"
-  phynteny: "workflow/databases/phynteny/models"
+  db_dir: "workflow/databases"
+  db_version: "v1.0.0"
+  db_base_url: "https://db.kutzen.org/phantom"
   defense_finder: "workflow/databases/defense_finder"
   checkv: "workflow/databases/checkv/checkv-db-v1.5"
   viral_verify: "workflow/databases/viral_verify/nbc_hmms.hmm.gz"
