@@ -123,12 +123,3 @@ rule viral_verify:
         2> "{log.errout}"
         """
 
-# Placeholder rules reserved for future QC/classification integrations
-rule vibrant:
-
-rule install_virsorter:
-
-rule virsorter:
-
-rule genomad:
-

@@ -79,10 +79,6 @@ By default, `rule all` builds `<output_dir>/<genome>/pharos_manifest.json` for e
 - **Database**: `config["database"]["viral_verify"]` (auto-downloaded via `viral_verify_database` rule from Figshare `https://ndownloader.figshare.com/files/17904323`)
 - **Behavior**: Runs `viralverify --hmm` to classify contigs as viral, plasmid, or chromosomal.
 
-:::note[Reserved Placeholder Rules]
-`workflow/rules/qc.smk` also declares empty placeholder rules (`vibrant`, `install_virsorter`, `virsorter`, `genomad`) reserved for future integrations.
-:::
-
 ---
 
 ## 3. Safety Screening (`workflow/rules/safety.smk`)
@@ -110,4 +106,4 @@ By default, `rule all` builds `<output_dir>/<genome>/pharos_manifest.json` for e
 
 ### `render_annotation_report`
 - **Environment**: `workflow/envs/quarto.yaml` (`quarto`, `jupyter`, `matplotlib`, `pandas`)
-- **Behavior**: Renders `workflow/reports/phage_annotation.qmd` into `<output_dir>/<genome>.html` using Quarto, passing `genome_id`, `pharokka_tsv`, `phold_tsv`, and `phynteny_tsv` parameters.
+- **Behavior**: Renders `workflow/reports/phage_annotation_draft.qmd` into `<output_dir>/<genome>.html` using Quarto, passing `genome_id`, `pharokka_tsv`, `phold_tsv`, and `phynteny_tsv` parameters.

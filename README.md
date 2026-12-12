@@ -12,17 +12,17 @@
 
 *Generated with [slitherFlow](https://github.com/mikemartinez99/slitherFlow) from [`docs/phantom_subway.yaml`](docs/phantom_subway.yaml).*
 
-The workflow entrypoint ([`workflow/Snakefile`](workflow/Snakefile)) discovers FASTA inputs (`.fasta` / `.fa`), enforces strict sample wildcard constraints, and orchestrates modular rule files under `workflow/rules/`:
+The workflow entrypoint ([`workflow/Snakefile`](workflow/Snakefile)) discovers FASTA inputs (`.fasta` / `.fa` / `.fna`), enforces strict sample wildcard constraints, and orchestrates modular rule files under `workflow/rules/`:
 
 | Stage | Rule File | Rules & Capabilities |
 | --- | --- | --- |
-| **Annotation** | [`workflow/rules/annotation.smk`](workflow/rules/annotation.smk) | `pharokka` (gene calling, tRNA/CRISPR/VFDB/CARD, `--dnaapler` reorientation), `phold` (ProstT5 3Di structural homology with GPU/CPU auto-detection), `phynteny` (transformer synteny annotation), optional `genemarks` (GeneMarkS-2 / GeneMarkS) |
+| **Annotation** | [`workflow/rules/annotation.smk`](workflow/rules/annotation.smk) | `pharokka` (gene calling, tRNA/CRISPR/VFDB/CARD, `--dnaapler` reorientation), `phold` (ProstT5 3Di structural homology with GPU/CPU auto-detection), `phynteny` (transformer synteny annotation) |
 | **Quality Control** | [`workflow/rules/qc.smk`](workflow/rules/qc.smk) | `seqkit` (sequence stats), `checkv` (completeness & contamination), `viral_verify` (viral contig classification) |
 | **Safety Screening** | [`workflow/rules/safety.smk`](workflow/rules/safety.smk) | `bacphlip` (virulent vs. temperate lifestyle prediction), `defense_finder` (anti-phage defense system detection) |
 | **Bundling** | [`workflow/rules/bundle.smk`](workflow/rules/bundle.smk) | `pharos_bundle` aggregates outputs via `generate_manifest.py` into `pharos_manifest.json` and emits completion events via `emit_event.py` |
-| **Reporting** | [`workflow/rules/reporting.smk`](workflow/rules/reporting.smk) | `render_annotation_report` renders [`workflow/reports/phage_annotation.qmd`](workflow/reports/phage_annotation.qmd) to HTML with Quarto |
+| **Reporting** | [`workflow/rules/reporting.smk`](workflow/rules/reporting.smk) | `render_annotation_report` renders [`workflow/reports/phage_annotation_draft.qmd`](workflow/reports/phage_annotation_draft.qmd) to HTML with Quarto |
 
-By default, `rule all` builds `<output_dir>/<genome>/pharos_manifest.json` for every discovered sample (plus `<output_dir>/<genome>/genemarks/genemarks.gff` when `settings.genemarks.enabled` is `true`).
+By default, `rule all` builds `<output_dir>/<genome>/pharos_manifest.json` for every discovered sample.
 
 ### Phold GPU / CPU Auto-Detection
 
@@ -106,21 +106,8 @@ Legacy target flags (`--pharokka`, `--phold`, `--phynteny`) are also supported. 
 
 ## Configuration
 
-- **Baseline Config ([`workflow/config.yaml`](workflow/config.yaml))**: Defines default `threads`, `settings` (including `genemarks`), `directories`, `database` paths, and `ncbi` settings.
+- **Baseline Config ([`workflow/config.yaml`](workflow/config.yaml))**: Defines default `threads`, `settings`, `directories`, `database` paths, and `ncbi` settings.
 - **Schema Validation ([`workflow/config_schema.py`](workflow/config_schema.py))**: `PipelineConfig` (Pydantic v2) validates sample IDs, directories, thread counts, database paths, biological settings, and cascades root `device` (`cpu`/`cuda`) to `phold` and `phynteny`. The CLI writes the validated config to `<output_dir>/run_config.json`.
-
-### Optional GeneMarkS / GeneMarkS-2
-
-GeneMarkS requires an external licensed `gms2.pl` (GeneMarkS-2) or `gmsn.pl` (GeneMarkS) binary on `PATH` and is disabled by default in [`workflow/config.yaml`](workflow/config.yaml):
-
-```yaml
-settings:
-  genemarks:
-    enabled: false
-    mode: "gms2"  # "gms2" or "gmsn"
-```
-
-If `settings.genemarks.enabled` is `false`, or if neither `gms2.pl` nor `gmsn.pl` is found on `PATH`, the `genemarks` rule gracefully skips execution and writes a minimal `##gff-version 3` stub to `<output_dir>/<genome>/genemarks/genemarks.gff`.
 
 ---
 
@@ -136,7 +123,6 @@ For each sample `<genome>`, outputs are written under `<output_dir>/<genome>/`:
 - `seqkit/seqkit.tsv` — Sequence length and GC% summary.
 - `checkv/` — CheckV completeness, contamination, and quality tables (`completeness.tsv`, `contamination.tsv`, `quality.tsv`, `complete_genomes.tsv`, `provirus.fna`, `virus.fna`).
 - `viral_verify/`, `bacphlip/`, `defense_finder/` — Viral classification, lifestyle prediction, and defense system outputs.
-- `genemarks/genemarks.gff` — GeneMarkS GFF3 predictions (when enabled).
 
 ---
 

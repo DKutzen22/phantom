@@ -16,7 +16,7 @@ The container definition at `containers/phantom.def` builds an all-in-one image 
 - `pharokka=1.10.1`, `mmseqs2=18.*`
 - `phold=1.3.0`, `transformers>=4.38,<5`, `pytorch-gpu`
 - `phynteny_transformer=0.1.3`
-- `defense-finder=1.2.0`, `checkv=1.5.0`, `viralverify=1.1`, `seqkit>=2.5.0`
+- `defense-finder=3.0.0`, `checkv=1.1.1`, `viralverify=1.1`, `seqkit>=2.5.0`
 
 It also sets `PHANTOM_DB_DIR="/databases"`, `HF_HUB_OFFLINE=1`, and `TRANSFORMERS_OFFLINE=1` in `%environment`, and sets the `%runscript` entrypoint to `/opt/conda/envs/phantom/bin/phantom "$@"`.
 

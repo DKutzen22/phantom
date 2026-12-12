@@ -8,7 +8,7 @@ rule render_annotation_report:
         pharokka_tsv = rules.pharokka.output.tsv,
         phold_tsv = rules.phold.output.per_cds,
         phynteny_tsv = rules.phynteny.output.tsv,
-        qmd = "workflow/reports/phage_annotation.qmd",
+        qmd = "workflow/reports/phage_annotation_draft.qmd",
     output:
         html = f"{OUTPUT_DIR}/{{genome}}.html",
     log:

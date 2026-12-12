@@ -36,8 +36,8 @@ From: mambaorg/micromamba:1.5.8-lunar
         phold=1.3.0 \
         "transformers>=4.38,<5" \
         phynteny_transformer=0.1.3 \
-        defense-finder=1.2.0 \
-        checkv=1.5.0 \
+        defense-finder=3.0.0 \
+        checkv=1.1.1 \
         viralverify=1.1 \
         seqkit>=2.5.0 \
         pydantic>=2.0.0 \

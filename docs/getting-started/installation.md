@@ -72,7 +72,7 @@ For HPC clusters or environments where Conda environment creation is restricted,
 apptainer build phantom.sif containers/phantom.def
 ```
 
-The container is based on `mambaorg/micromamba:1.5.8-lunar` and bundles all core bioinformatics tools (`pharokka=1.10.1`, `mmseqs2=18.*`, `phold=1.3.0`, `phynteny_transformer=0.1.3`, `defense-finder=1.2.0`, `checkv=1.5.0`, `viralverify=1.1`, `seqkit>=2.5.0`, and `pytorch-gpu`). See [Containers & HPC](/guides/containers-and-hpc/) for usage details.
+The container is based on `mambaorg/micromamba:1.5.8-lunar` and bundles all core bioinformatics tools (`pharokka=1.10.1`, `mmseqs2=18.*`, `phold=1.3.0`, `phynteny_transformer=0.1.3`, `defense-finder=3.0.0`, `checkv=1.1.1`, `viralverify=1.1`, `seqkit>=2.5.0`, and `pytorch-gpu`). See [Containers & HPC](/guides/containers-and-hpc/) for usage details.
 
 ---
 
