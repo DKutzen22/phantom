@@ -38,7 +38,7 @@ database:
   viral_verify: "workflow/databases/viral_verify/nbc_hmms.hmm.gz"
 
 ncbi:
-  email: "daltonkkutzen@gmail.com"
+  email: "your-email@example.com"
   api_key: ""
 ```
 
@@ -80,7 +80,7 @@ phantom -i Input/ -o Output -c custom_config.yaml -t 8
 | `database` | `DatabaseConfig` | see below | Database paths and bundle version/URL. |
 | `ncbi` | `NCBIConfig` | `email=""`, `api_key=""` | NCBI Entrez credentials. |
 | `settings` | `BiologicalSettings` | see below | Tool-specific biological parameters. |
-| `target_program` | `Literal["all", "pharokka", "phold", "phynteny", "qc", "safety"]` | `"all"` | Target sub-workflow. |
+| `target_program` | `Literal["all", "pharokka", "phold", "phynteny", "qc", "safety"]` | `"all"` | Target sub-workflow (if `-p phold_phynteny` is passed to the CLI, `UI/cli.py` stores `"all"` here for schema validation). |
 | `device` | `Literal["cpu", "cuda", "auto"]` | `"auto"` | Root device; if `"cpu"` or `"cuda"`, cascades to `settings.phold.device` and `settings.phynteny.device`. |
 
 ### `directories` (`DirectoryConfig`)
@@ -91,6 +91,10 @@ phantom -i Input/ -o Output -c custom_config.yaml -t 8
 | `output_dir` | `str` | *(required)* | Destination directory for pipeline artifacts. |
 | `logs_dir` | `str` | `"logs"` | Log directory (CLI sets `<output_dir>/logs`). |
 | `environments_dir` | `str` | `"envs"` | Path to `workflow/envs/`. |
+
+:::note[`directories` Key Names: `config.yaml` vs. `run_config.json`]
+`workflow/config.yaml` uses short keys (`input`, `output`, `logs`, `environments`), whereas `PipelineConfig` (`DirectoryConfig` in `workflow/config_schema.py`) and CLI-generated `run_config.json` use `input_dir`, `output_dir`, `logs_dir`, and `environments_dir`. `workflow/Snakefile` accepts both forms, preferring `*_dir` when present and falling back to the short keys.
+:::
 
 ### `threads` (`ThreadAllocation`)
 
@@ -115,14 +119,14 @@ All fields are integers `>= 1` (default `2` in schema; overridden to `--threads`
 
 #### `settings.pharokka` (`PharokkaSettings`)
 
-| Field | Type / Choices | Default |
-| --- | --- | --- |
-| `gene_predictor` | `"phanotate"`, `"prodigal"`, `"prodigal-gv"`, `"pyrodigal-rv"`, `"genbank"` | `"phanotate"` |
-| `genetic_code` | `int` (`1`–`25`) | `11` |
-| `evalue` | `float` (`> 0.0`) | `1e-5` |
-| `meta_mode` | `bool` | `false` |
-| `split` | `bool` | `false` |
-| `terminase_strand` | `"pos"`, `"neg"`, `"none"` | `"pos"` |
+| Field | Type / Choices | Default | Description |
+| --- | --- | --- | --- |
+| `gene_predictor` | `"phanotate"`, `"prodigal"`, `"prodigal-gv"`, `"pyrodigal-rv"`, `"genbank"` | `"phanotate"` | Gene-calling tool (`phanotate` is tailored for phage genomes). |
+| `genetic_code` | `int` (`1`–`25`) | `11` | NCBI translation table (`11` = bacterial/archaeal/phage standard). |
+| `evalue` | `float` (`> 0.0`) | `1e-5` | E-value threshold for sequence homology hits. |
+| `meta_mode` | `bool` | `false` | Metagenomic mode: enable when your input FASTA contains fragmented or mixed viral contigs from a metagenome rather than a single complete isolate genome. |
+| `split` | `bool` | `false` | Split multi-contig inputs for separate per-contig processing. |
+| `terminase_strand` | `"pos"`, `"neg"`, `"none"` | `"pos"` | Which DNA strand (`pos`, `neg`, or `none`) `dnaapler`/Pharokka uses when rotating a circular phage genome to start at the large terminase subunit (*terL*). |
 
 #### `settings.phold` (`PholdSettings`)
 

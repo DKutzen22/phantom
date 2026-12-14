@@ -41,20 +41,20 @@ By default, `rule all` builds `<output_dir>/<genome>/pharos_manifest.json` for e
 ### `pharokka`
 - **Environment**: `workflow/envs/pharokka.yaml` (`pharokka=1.10.1`, `mmseqs2=18.*`)
 - **Database**: `<db_dir>/<db_version>/pharokka`
-- **Behavior**: Runs `pharokka run` with `--dnaapler` (reorienting the genome to start at *terL* / large terminase subunit) and `-g <gene_predictor>` (default: `phanotate`). Calls CDSs, tRNAs (tRNAscan-SE), tmRNAs (ARAGORN), CRISPR spacers (MinCED), virulence factors (VFDB), antimicrobial resistance genes (CARD), and Mash hits against INPHARED.
+- **Behavior**: Runs `pharokka run` with `--dnaapler` (a tool that rotates circular phage genomes to start at a consistent marker gene, the large terminase subunit *terL*) and `-g <gene_predictor>` (default: `phanotate`). Calls CDSs, tRNAs (tRNAscan-SE), tmRNAs (ARAGORN), CRISPR spacers (MinCED), virulence factors (VFDB), antimicrobial resistance genes (CARD), and Mash hits against **INPHARED** (a curated database of complete phage genomes used to find the closest known phage relatives).
 - **Key Outputs**: `pharokka.gbk`, `pharokka.gff`, `pharokka_cds_final_merged_output.tsv`, `top_hits_card.tsv`, `top_hits_vfdb.tsv`, `terL.faa`.
 
 ### `phold`
 - **Environment**: `workflow/envs/phold.yaml` (`phold=1.3.0`, `transformers>=4.38,<5`, `tiktoken`, `sentencepiece`)
 - **Database**: `<db_dir>/<db_version>/phold`
-- **Behavior**: Runs `phold run` on `pharokka.gbk` with `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`. Translates proteins to 3Di structural tokens via ProstT5 and searches against Phold's Foldseek database. Emits `start` and `complete` telemetry events to `events.jsonl`.
+- **Behavior**: Runs `phold run` on `pharokka.gbk` with `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`. Uses **ProstT5 3Di** (an AI protein-language model that predicts 3D structural "alphabet" tokens from amino acid sequences) and searches against Phold's Foldseek database to identify distant structural homologs. Emits `start` and `complete` telemetry events to `events.jsonl`.
 - **Device Auto-Detection**: `get_phold_device_flag` checks `settings.phold.device` (or root `device`). When `"auto"`, it probes `torch.cuda.is_available()` and selects `--device cuda` if a GPU is available, otherwise `--cpu`.
 - **Key Outputs**: `phold.gbk`, `phold_per_cds_predictions.tsv`, `phold_all_cds_functions.tsv`, `phold_3di.fasta`, `phold_aa.fasta`.
 
 ### `phynteny`
 - **Environment**: `workflow/envs/phynteny.yaml` (`phynteny_transformer=0.1.3`, `setuptools<81`)
 - **Database**: `<db_dir>/<db_version>/phynteny`
-- **Behavior**: Runs `phynteny_transformer` on `pharokka.gbk` to assign PHROG functional categories to unannotated/hypothetical proteins using phage gene synteny.
+- **Behavior**: Runs `phynteny_transformer` on `pharokka.gbk` to assign PHROG functional categories to unannotated/hypothetical proteins using phage gene **synteny** (the conserved physical order of genes along a genome).
 - **Key Outputs**: `phynteny.gbk`, `phynteny.tsv`, `phynteny.fasta`, `skipped_genomes.txt`.
 
 ### `phold_phynteny`
@@ -107,3 +107,13 @@ By default, `rule all` builds `<output_dir>/<genome>/pharos_manifest.json` for e
 ### `render_annotation_report`
 - **Environment**: `workflow/envs/quarto.yaml` (`quarto`, `jupyter`, `matplotlib`, `pandas`)
 - **Behavior**: Renders `workflow/reports/phage_annotation_draft.qmd` into `<output_dir>/<genome>.html` using Quarto, passing `genome_id`, `pharokka_tsv`, `phold_tsv`, and `phynteny_tsv` parameters.
+- **How to Invoke**: Because `rule all` builds `pharos_manifest.json` by default, `render_annotation_report` is invoked on demand by passing the target HTML path to `phantom` (or directly to `snakemake`):
+
+  ```bash
+  # Via phantom CLI (forwards Output/289.html to Snakemake)
+  phantom -i Input/289.fasta -o Output Output/289.html
+
+  # Or directly via Snakemake using the generated run_config.json
+  snakemake -s workflow/Snakefile --use-conda --cores 4 \
+    --configfile Output/run_config.json Output/289.html
+  ```

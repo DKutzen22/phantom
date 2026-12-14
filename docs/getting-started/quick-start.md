@@ -23,43 +23,57 @@ The repository includes example phage FASTA files in `Input/` (for example, `Inp
 Before launching compute jobs, use `-n` (`--dry-run`) to verify input discovery, configuration validation, and the Snakemake execution plan:
 
 ```bash
-phantom -i Input/289.fasta -o Output -t 8 -n
+phantom -i Input/289.fasta -o Output -t 4 -n
 ```
 
-This validates your parameters against `PipelineConfig`, writes `Output/run_config.json`, and prints the Snakemake DAG summary without running any tools.
+This validates your parameters against `PipelineConfig`, writes `Output/run_config.json`, and prints the Snakemake DAG (execution plan) summary without running any tools.
 
 ## 2. Run the Full Pipeline
 
 Remove `-n` to execute the full workflow:
 
 ```bash
-phantom -i Input/289.fasta -o Output -t 8 -d auto
+phantom -i Input/289.fasta -o Output -t 4 -d auto
 ```
 
 - `-i Input/289.fasta`: Path to a single FASTA file (or a directory of FASTAs, or comma-separated isolate names).
 - `-o Output`: Destination directory for all sample outputs, `run_config.json`, and logs.
-- `-t 8`: CPU core limit passed to Snakemake (`--cores=8`) and per-rule thread allocations.
+- `-t 4`: CPU core limit passed to Snakemake (`--cores=4`, matching the default `cores: 4` in `workflow/profiles/local/config.yaml`) and per-rule thread allocations. Increase this (e.g., `-t 8` or `-t 16`) on multi-core workstations, or lower it (e.g., `-t 2`) on smaller laptops.
 - `-d auto`: Automatically uses CUDA (`--device cuda`) for Phold if `torch.cuda.is_available()` is true, otherwise falling back to CPU (`--cpu`).
 
 :::note[First Run Environment Creation]
 On the very first run, Snakemake will create per-rule Conda environments from `workflow/envs/*.yaml` and download the CheckV, DefenseFinder, and viralVerify databases if they are not already cached. Subsequent runs reuse these environments and databases.
 :::
 
+### Expected Console Output
+
+While running, PHANTOM prints color-coded stage progress and timings:
+
+```text
+[INFO] Executing command: snakemake -s .../workflow/Snakefile --configfile .../Output/run_config.json --profile=.../workflow/profiles/local/config.yaml --cores=4
+[Phantom] Starting Pharokka For 289...
+[Phantom] Pharokka Complete For 289 (Completed in 0m 42s)
+[Phantom] Starting Phold For 289...
+[Phantom] Phold Complete For 289 (Completed in 1m 18s)
+...
+[Phantom] Pipeline finished successfully in 2m 35s!
+```
+
 ## 3. Run a Directory of Genomes
 
 To process all `.fasta`, `.fa`, and `.fna` files in a directory:
 
 ```bash
-phantom -i Input/ -o Output -t 8
+phantom -i Input/ -o Output -t 4
 ```
 
 Or target specific isolate IDs inside `Input/`:
 
 ```bash
-phantom -i MN013074,MN013075 -o Output -t 8
+phantom -i MN013074,MN013075 -o Output -t 4
 ```
 
-## 4. Inspect Outputs
+## 4. Inspect Outputs & View Reports
 
 Once complete, each genome `<sample>` has its own directory under `<output_dir>/<sample>/`:
 
@@ -85,6 +99,15 @@ Output/
     └── seqkit/
         └── seqkit.tsv
 ```
+
+- **Open in Pharos (Graphical UI)**: Load `Output/289/pharos_manifest.json` (or point Pharos to `Output/`) to browse annotated genes, quality metrics, and safety screening results interactively.
+- **Generate & View the Quarto HTML Report**: By default, `rule all` builds `pharos_manifest.json`. To render the standalone HTML annotation summary (`render_annotation_report` in `workflow/rules/reporting.smk`), pass the target HTML path through `phantom`:
+
+  ```bash
+  phantom -i Input/289.fasta -o Output -t 4 Output/289.html
+  ```
+
+  Then open `Output/289.html` in any web browser.
 
 Check `Output/289/pharos_manifest.json` for a consolidated JSON summary of artifact paths and genome metrics (`total_length`, `gc_content`, `total_cds`, `functional_assignments`, `defense_systems_count`).
 

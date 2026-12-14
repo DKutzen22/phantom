@@ -35,17 +35,21 @@ phantom [OPTIONS] [SNAKEMAKE_FLAGS...]
 | --- | --- | --- | --- | --- |
 | `-t` | `--threads`, `--cores` | `int` | `4` | CPU core limit for Snakemake (`--cores`) and per-tool thread allocations. |
 | `-d` | `--device` | `auto`, `cpu`, `cuda` | `auto` | Acceleration device for deep-learning steps (`phold`, `phynteny`). |
-| `-p` | `--program` | `all`, `pharokka`, `phold`, `phynteny`, `qc`, `safety`, `phold_phynteny` | `all` | Sub-workflow or rule target to execute. |
+| `-p` | `--program` | `all`, `pharokka`, `phold`, `phynteny`, `qc`, `safety`, `phold_phynteny` | `all` | Sub-workflow or rule target to execute. (`phold_phynteny` is normalized to `all` in `run_config.json` and forwarded as a Snakemake target; see note below.) |
 | `-e` | `--executor` | `local`, `slurm`, `k8s` | `local` | Snakemake execution backend profile (`workflow/profiles/<executor>/config.yaml`). |
 | `--profile` | — | `str` | `None` | Custom Snakemake profile path or name (overrides `-e`/`--executor`). |
 | `-n` | `--dry-run` | flag | `false` | Perform a Snakemake `--dry-run` without executing jobs. |
+
+:::note[`phold_phynteny` Target Behavior]
+`PipelineConfig.target_program` in `workflow/config_schema.py` validates `["all", "pharokka", "phold", "phynteny", "qc", "safety"]`. When `-p phold_phynteny` is passed, `UI/cli.py` records `target_program: "all"` in `run_config.json` and passes `phold_phynteny` to Snakemake. Because `rule phold_phynteny` in `workflow/rules/annotation.smk` uses a `{genome}` wildcard (`<output_dir>/{genome}/phold_phynteny`), target a specific genome's directory directly via positional passthrough (e.g., `phantom -i Input/289.fasta -o Output Output/289/phold_phynteny`).
+:::
 
 ### Logging, Display & Version Flags
 
 | Flag | Aliases | Description |
 | --- | --- | --- |
 | `--quiet` | `--no-logo`, `--no-banner` | Suppress ASCII logo animation, non-critical logs, and pass `--quiet` to Snakemake. |
-| `--verbose` | — | Accepted by the CLI parser for verbose runs. |
+| `--verbose` | — | Accepted by the CLI parser (`UI/cli.py`), though not currently wired to Snakemake flags or stdout filtering. Full Snakemake logs are always written to `<output_dir>/logs/phantom_run/most_recent_phantom_run.log`. |
 | `-v` | `--version` | Print the installed `phantom` version and exit. |
 
 :::note[Automatic Banner Suppression]
@@ -71,6 +75,9 @@ phantom -i Input/289.fasta -o Output --unlock
 
 # Force re-execution of a specific rule
 phantom -i Input/289.fasta -o Output -R phold
+
+# Generate the optional Quarto HTML report (render_annotation_report)
+phantom -i Input/289.fasta -o Output Output/289.html
 ```
 
 ---

@@ -105,3 +105,63 @@ The default profile (`workflow/profiles/k8s/config.yaml`) configures:
 - `container-image: "snakemake/snakemake:latest"`
 - `k8s-namespace: "phantom-jobs"`
 - `default-resources: mem_mb=8000`
+
+### PersistentVolumeClaims (PVCs) & Volume Mounts
+
+Because Kubernetes pods are ephemeral and Snakemake's Kubernetes executor spawns separate pods per job, store `Input/`, `Output/`, and `/databases` on shared `ReadWriteMany` (RWX) PersistentVolumeClaims (or object storage) so all worker pods can read inputs/databases and write outputs.
+
+Example PVC and pod volume mount layout in the `phantom-jobs` namespace:
+
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: phantom-workspace-pvc
+  namespace: phantom-jobs
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: phantom-db-pvc
+  namespace: phantom-jobs
+spec:
+  accessModes:
+    - ReadOnlyMany
+  resources:
+    requests:
+      storage: 50Gi
+```
+
+Mount `Input/`, `Output/`, and `/databases` in your controller/worker pod spec:
+
+```yaml
+volumeMounts:
+  - name: workspace
+    mountPath: /workspace/Input
+    subPath: Input
+  - name: workspace
+    mountPath: /workspace/Output
+    subPath: Output
+  - name: databases
+    mountPath: /databases
+    readOnly: true
+volumes:
+  - name: workspace
+    persistentVolumeClaim:
+      claimName: phantom-workspace-pvc
+  - name: databases
+    persistentVolumeClaim:
+      claimName: phantom-db-pvc
+```
+
+Point `database.db_dir` (and `checkv` / `defense_finder` / `viral_verify` if pre-populated) in a custom `-c` config file to `/databases`:
+
+```bash
+phantom -i /workspace/Input -o /workspace/Output -c custom_k8s_config.yaml -e k8s
+```
