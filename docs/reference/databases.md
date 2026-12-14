@@ -12,7 +12,7 @@ PHANTOM splits reference databases into two categories:
 
 ## Core Annotation Bundle (`phantom db install`)
 
-Managed by `workflow/scripts/db_installer.py`, the core bundle is hosted on Cloudflare R2 (`https://db.kutzen.org/phantom`) and installed into `<db_dir>/<db_version>/` (default: `workflow/databases/v1.0.0/`).
+Managed by `workflow/scripts/db_installer.py`, the core bundle is hosted on Cloudflare R2 (`https://db.kutzen.org/phantom`) and installed into `<db_dir>/<db_version>/` (default: `<phantom_install_dir>/workflow/databases/v1.0.0/`, i.e. `~/.local/share/phantom/workflow/databases/v1.0.0/` for standalone installs or `~/.local/share/pharos/phantom/workflow/databases/v1.0.0/` when installed from Pharos).
 
 ### Bundle Layout
 

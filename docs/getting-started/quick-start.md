@@ -15,7 +15,13 @@ This guide walks through running PHANTOM on a sample phage genome FASTA file and
 - A phage genome in FASTA format (`.fasta`, `.fa`, or `.fna`)
 
 :::tip[Sample Inputs Included]
-The repository includes example phage FASTA files in `Input/` (for example, `Input/289.fasta`, `Input/362.fasta`, and `Input/363.fasta`).
+After running `install_phantom.sh`, PHANTOM is installed at `~/.local/share/phantom` (unless you passed `--dir`). That directory includes example phage FASTA files in `Input/` (`Input/289.fasta`, `Input/362.fasta`, and `Input/363.fasta`). Change into that directory first to use the bundled examples:
+
+```bash
+cd ~/.local/share/phantom
+```
+
+Or pass the path to your own FASTA file from any directory (for example, `phantom -i ~/my_phage.fasta -o ~/phantom_output -t 4 -d auto`).
 :::
 
 ## 1. Perform a Dry Run

@@ -23,11 +23,11 @@ When a run fails, `UI/cli.py` prints the last 20 lines of `most_recent_phantom_r
 
 **Cause**: A previous `phantom` or `snakemake` process was killed (`SIGKILL` / `Ctrl+C` / SLURM timeout) before releasing `.snakemake/locks/`.
 
-**Fix**: Forward `--unlock` through `phantom` using the exact same `-i` and `-o` flags, then re-run:
+**Fix**: Forward `--unlock` through `phantom` using the exact same `-i` and `-o` flags (for example, from `~/.local/share/phantom`), then re-run:
 
 ```bash
 phantom -i Input/289.fasta -o Output --unlock
-phantom -i Input/289.fasta -o Output -t 8
+phantom -i Input/289.fasta -o Output -t 4
 ```
 
 ---
