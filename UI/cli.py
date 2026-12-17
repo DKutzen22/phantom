@@ -416,7 +416,7 @@ def prepare_run_config(args, input_dir: Path, output_dir: Path, sample_ids: list
         "viral_verify": cores,
     }
 
-    valid_targets = ["all", "pharokka", "phold", "phynteny", "qc", "safety"]
+    valid_targets = ["all", "pharokka", "phold", "phynteny", "qc", "safety", "phold_phynteny"]
     config_dict = {
         "sample_ids": sample_ids,
         "directories": dirs,
@@ -471,7 +471,7 @@ def build_snakemake_command(args, snakemake_flags, run_cfg_path: Path, output_di
     # Target specification
     if target_prog == "all":
         pass  # Default target in Snakefile
-    elif target_prog in ["pharokka", "phold", "phynteny", "qc", "safety"]:
+    elif target_prog in ["pharokka", "phold", "phynteny", "qc", "safety", "phold_phynteny"]:
         if sample_ids:
             for s in sample_ids:
                 cmd.append(str(output_dir / s / target_prog))
