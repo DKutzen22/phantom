@@ -61,12 +61,21 @@ jobs:
           fi
           bash scripts/install_phantom.sh --skip-db-install
 
-      - name: Verify phantom CLI, snakemake, and schema contract
+      - name: Verify phantom CLI, snakemake, schema contract, and dry-run DAG
         shell: bash
         run: |
           export PATH="$HOME/.local/bin:$PATH"
+          test -L "$HOME/.local/bin/phantom"
+          test -L "$HOME/.local/bin/snakemake"
           command -v phantom
           command -v snakemake
           phantom --version
           snakemake --version
-          phantom schema | python3 -c "import json,sys; d=json.load(sys.stdin); assert 'properties' in d"
+          phantom db install --help >/dev/null
+          phantom schema | python3 -c "import json,sys; d=json.load(sys.stdin); assert 'properties' in d and 'settings' in d['properties']"
+
+          # End-to-end post-install Snakemake dry-run on bundled fixture
+          OUT_DRY="$RUNNER_TEMP/phantom_dry_out"
+          phantom -i "$HOME/.local/share/phantom/Input/289.fasta" -o "$OUT_DRY" -t 2 -d cpu -n --quiet
+          test -f "$OUT_DRY/run_config.json"
+          python3 -c "import json; d=json.load(open('$OUT_DRY/run_config.json')); assert d['sample_ids']==['289']"
