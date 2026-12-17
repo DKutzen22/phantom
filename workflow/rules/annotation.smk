@@ -58,6 +58,8 @@ rule pharokka:
         f"{ENV_DIR}/pharokka.yaml",
     shell:
         """
+        python -m workflow.scripts.emit_event start {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event start {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || true
         echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
 
         if [ ! -d "{params.db}" ]; then
@@ -78,6 +80,8 @@ rule pharokka:
         2> "{log.errout}"
 
         echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        python -m workflow.scripts.emit_event complete {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event complete {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || true
         """
 
 rule pharokka_all:
@@ -180,6 +184,8 @@ rule phynteny:
         f"{ENV_DIR}/phynteny.yaml",
     shell:
         """
+        python -m workflow.scripts.emit_event start {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event start {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || true
         echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
 
         if [ ! -d "{params.db}" ]; then
@@ -197,6 +203,8 @@ rule phynteny:
         2> "{log.errout}"
 
         echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        python -m workflow.scripts.emit_event complete {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event complete {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || true
         """
 
 rule phynteny_all:

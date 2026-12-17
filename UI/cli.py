@@ -642,24 +642,52 @@ def _find_phantom_python():
     return None
 
 
-def main():
-    if len(sys.argv) > 1 and sys.argv[1] == "db":
-        sys.exit(run_db_command(sys.argv[2:]))
+def run_schema_command(argv: list) -> int:
+    """Emit PipelineConfig JSON Schema for external UIs (e.g., Pharos)."""
+    parser = argparse.ArgumentParser(prog="phantom schema", description="Export PipelineConfig JSON schema.")
+    parser.add_argument("-o", "--output", default=None, help="Optional output file path (defaults to stdout)")
+    args = parser.parse_args(argv)
 
+    from workflow.config_schema import PipelineConfig
+    schema_txt = json.dumps(PipelineConfig.model_json_schema(), indent=2)
+    if args.output:
+        out_p = Path(args.output)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(schema_txt + "\n", encoding="utf-8")
+    else:
+        print(schema_txt)
+    return 0
+
+
+def main():
     # If launched with a bare system Python (e.g. macOS CommandLineTools) lacking pydantic/snakemake,
     # transparently re-exec into the PHANTOM/Snakemake environment Python.
     if os.environ.get("PHANTOM_REEXEC") != "1":
         try:
             import pydantic  # noqa: F401
-            has_pydantic = True
+            import yaml  # noqa: F401
+            has_deps = True
         except ImportError:
-            has_pydantic = False
-        if not has_pydantic or not shutil.which("snakemake"):
+            has_deps = False
+        is_subcmd = len(sys.argv) > 1 and sys.argv[1] in ("db", "schema")
+        if not has_deps or (not is_subcmd and not shutil.which("snakemake")):
             alt_py = _find_phantom_python()
             if alt_py is not None and str(alt_py.resolve()) != str(Path(sys.executable).resolve()):
-                os.environ["PHANTOM_REEXEC"] = "1"
-                os.environ["PATH"] = f"{alt_py.parent}{os.pathsep}{os.environ.get('PATH', '')}"
-                os.execv(str(alt_py), [str(alt_py), "-m", "UI.cli", *sys.argv[1:]])
+                # Verify UI.cli is importable in the target Python before execv
+                probe = subprocess.run(
+                    [str(alt_py), "-c", "import UI.cli"],
+                    capture_output=True,
+                    check=False,
+                )
+                if probe.returncode == 0:
+                    os.environ["PHANTOM_REEXEC"] = "1"
+                    os.environ["PATH"] = f"{alt_py.parent}{os.pathsep}{os.environ.get('PATH', '')}"
+                    os.execv(str(alt_py), [str(alt_py), "-m", "UI.cli", *sys.argv[1:]])
+
+    if len(sys.argv) > 1 and sys.argv[1] == "db":
+        sys.exit(run_db_command(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "schema":
+        sys.exit(run_schema_command(sys.argv[2:]))
 
     # Ensure current python env's bin directory (and common conda/homebrew bins for GUI launches) are in PATH
     current_bin = Path(sys.executable).parent

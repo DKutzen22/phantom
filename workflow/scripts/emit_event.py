@@ -25,11 +25,14 @@ def emit_event(status: str, rule: str, sample_id: str, run_dir: str):
     PROGRESS_MAP = {
         "seqkit": (0.01, 0.05),
         "pharokka": (0.05, 0.30),
-        "phynteny": (0.30, 0.50),
-        "phold": (0.50, 0.80),
-        "defense_finder": (0.80, 0.90),
-        "checkv": (0.90, 0.95),
-        "pharos_bundle": (0.95, 1.00),
+        "phynteny": (0.30, 0.48),
+        "phold": (0.48, 0.76),
+        "defense_finder": (0.76, 0.84),
+        "bacphlip": (0.84, 0.89),
+        "checkv": (0.89, 0.94),
+        "viral_verify": (0.94, 0.97),
+        "pharos_bundle": (0.97, 1.00),
+        "render_annotation_report": (0.98, 1.00),
     }
 
     start_p, end_p = PROGRESS_MAP.get(rule, (0.0, 1.0))

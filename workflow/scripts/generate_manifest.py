@@ -33,8 +33,10 @@ def generate_manifest(sample_id: str, run_dir: str, output_path: str):
         "phold_tsv": ["phold/phold_per_cds_predictions.tsv"],
         "phynteny_tsv": ["phynteny/phynteny.tsv"],
         "qc_summary": ["seqkit/seqkit.tsv"],
+        "checkv_quality": ["checkv/quality_summary.tsv"],
         "checkv_summary": ["checkv/completeness.tsv"],
-        "defense_systems": ["defense_finder/defense_finder_systems.tsv"]
+        "defense_systems": ["defense_finder/defense_finder_systems.tsv"],
+        "defense_genes": ["defense_finder/defense_finder_genes.tsv"],
     }
 
     for key, rel_paths in candidates.items():
@@ -42,6 +44,19 @@ def generate_manifest(sample_id: str, run_dir: str, output_path: str):
             if (dir_path / rp).exists():
                 artifacts[key] = rp
                 break
+
+    # Dynamic globbed outputs for bacphlip, viral_verify, and html report
+    bacphlip_files = sorted((dir_path / "bacphlip").glob("*.bacphlip")) if (dir_path / "bacphlip").is_dir() else []
+    if bacphlip_files:
+        artifacts["bacphlip"] = f"bacphlip/{bacphlip_files[0].name}"
+
+    vv_files = sorted((dir_path / "viral_verify").glob("*_result_table.csv")) if (dir_path / "viral_verify").is_dir() else []
+    if vv_files:
+        artifacts["viral_verify"] = f"viral_verify/{vv_files[0].name}"
+
+    html_report = dir_path.parent / f"{sample_id}.html"
+    if html_report.exists():
+        artifacts["html_report"] = f"../{sample_id}.html"
 
     # Extract basic summary metrics if available
     total_length = 0
@@ -95,10 +110,11 @@ def generate_manifest(sample_id: str, run_dir: str, output_path: str):
             pass
 
     manifest = {
-        "version": "1.0",
+        "version": "1.1",
         "sample_id": sample_id,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "pipeline_status": "SUCCESS",
+        "pipeline_status": "completed",
+        "completed_tools": sorted(artifacts.keys()),
         "artifacts": artifacts,
         "summary_metrics": {
             "total_length": total_length,

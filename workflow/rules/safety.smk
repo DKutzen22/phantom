@@ -20,6 +20,9 @@ rule bacphlip:
         f"{ENV_DIR}/bacphlip.yaml",
     shell:
         """
+        python -m workflow.scripts.emit_event start {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event start {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || true
+        echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
         mkdir -p "{output.outdir}"
         cp "{input.genome}" "{output.input}"
         bacphlip \
@@ -27,6 +30,9 @@ rule bacphlip:
         -f \
         1> "{log.stdout}" \
         2> "{log.errout}"
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        python -m workflow.scripts.emit_event complete {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event complete {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || true
         """
 
 rule install_defense_finder:
@@ -60,6 +66,9 @@ rule defense_finder:
         f"{ENV_DIR}/defense_finder.yaml",
     shell:
         """
+        python -m workflow.scripts.emit_event start {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event start {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || true
+        echo -e "[Phantom-Hook] START | {rule} | {wildcards.genome} | Starting {rule} for {wildcards.genome}..."
         mkdir -p "{output.outdir}"
         defense-finder run \
         "{input.genome}" \
@@ -68,4 +77,7 @@ rule defense_finder:
         --models-dir "{input.db}" \
         1> "{log.stdout}" \
         2> "{log.errout}"
+        echo -e "[Phantom-Hook] COMPLETE | {rule} | {wildcards.genome} | {rule} Complete for {wildcards.genome}"
+        python -m workflow.scripts.emit_event complete {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event complete {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || true
         """

@@ -18,6 +18,8 @@ rule render_annotation_report:
         f"{ENV_DIR}/quarto.yaml",
     shell:
         r"""
+        python -m workflow.scripts.emit_event start {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event start {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || true
         mkdir -p "$(dirname "{output.html}")"
 
         quarto render "{input.qmd}" \
@@ -28,4 +30,7 @@ rule render_annotation_report:
           -P "phold_tsv:{input.phold_tsv}" \
           -P "phynteny_tsv:{input.phynteny_tsv}" \
           > "{log.stdout}" 2> "{log.errout}"
+
+        python -m workflow.scripts.emit_event complete {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || \
+        python -m phantom.workflow.scripts.emit_event complete {rule} {wildcards.genome} {OUTPUT_DIR}/{wildcards.genome} 2>/dev/null || true
         """

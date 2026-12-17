@@ -1,0 +1,72 @@
+name: Test install_phantom.sh
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/install_phantom.sh"
+      - ".github/workflows/test-install-phantom.yml"
+  pull_request:
+    paths:
+      - "scripts/install_phantom.sh"
+      - ".github/workflows/test-install-phantom.yml"
+  workflow_dispatch:
+
+jobs:
+  test-install-phantom:
+    name: ${{ matrix.os }} (${{ matrix.scenario }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            scenario: without-conda
+            use_existing_conda: "false"
+          - os: macos-latest
+            scenario: with-conda
+            use_existing_conda: "true"
+          - os: ubuntu-latest
+            scenario: without-conda
+            use_existing_conda: "false"
+          - os: ubuntu-latest
+            scenario: with-conda
+            use_existing_conda: "true"
+          - os: ubuntu-24.04-arm
+            scenario: without-conda
+            use_existing_conda: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Syntax check install_phantom.sh
+        shell: bash
+        run: bash -n scripts/install_phantom.sh
+
+      - name: Setup Conda when testing with-conda
+        if: matrix.use_existing_conda == 'true'
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          auto-update-conda: false
+          miniforge-variant: Miniforge3
+
+      - name: Run install_phantom.sh --skip-db-install
+        shell: bash
+        run: |
+          if [ "${{ matrix.use_existing_conda }}" = "false" ]; then
+            # Ensure conda/mamba are not resolved from runner caches
+            export CONDA_EXE=""
+            export PATH="/usr/bin:/bin:/usr/sbin:/sbin"
+          fi
+          bash scripts/install_phantom.sh --skip-db-install
+
+      - name: Verify phantom CLI, snakemake, and schema contract
+        shell: bash
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          command -v phantom
+          command -v snakemake
+          phantom --version
+          snakemake --version
+          phantom schema | python3 -c "import json,sys; d=json.load(sys.stdin); assert 'properties' in d"
