@@ -689,11 +689,17 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "schema":
         sys.exit(run_schema_command(sys.argv[2:]))
 
-    # Ensure current python env's bin directory (and common conda/homebrew bins for GUI launches) are in PATH
+    # Ensure current python env's bin directory (and parent conda base bin for `conda`/`mamba`) are in PATH
     current_bin = Path(sys.executable).parent
     env_path = os.environ.get("PATH", "")
-    if str(current_bin) not in env_path.split(os.pathsep):
-        os.environ["PATH"] = f"{current_bin}{os.pathsep}{env_path}"
+    path_parts = env_path.split(os.pathsep) if env_path else []
+    extra_bins = [current_bin]
+    if current_bin.parent.parent.name == "envs":
+        extra_bins.append(current_bin.parent.parent.parent / "bin")
+    for b in reversed(extra_bins):
+        if b.is_dir() and str(b) not in path_parts:
+            path_parts.insert(0, str(b))
+    os.environ["PATH"] = os.pathsep.join(path_parts)
 
     if not shutil.which("snakemake"):
         home = Path.home()
