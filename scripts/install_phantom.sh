@@ -133,7 +133,16 @@ if [ -z "${CONDA_BIN}" ]; then
   CONDA_BIN="${CONDA_INSTALL_DIR}/bin/conda"
 fi
 
-CONDA_BASE="$("${CONDA_BIN}" info --base 2>/dev/null || cd "$(dirname "${CONDA_BIN}")/.." && pwd)"
+CONDA_BASE=""
+if [ -x "$(dirname "${CONDA_BIN}")/conda" ]; then
+  CONDA_BASE="$("$(dirname "${CONDA_BIN}")/conda" info --base 2>/dev/null || true)"
+fi
+if [ -z "${CONDA_BASE}" ]; then
+  CONDA_BASE="$("${CONDA_BIN}" info --base 2>/dev/null | awk -F' : ' '/base environment/{print $2}' || true)"
+fi
+if [ -z "${CONDA_BASE}" ]; then
+  CONDA_BASE="$(cd "$(dirname "${CONDA_BIN}")/.." && pwd)"
+fi
 echo "[PHANTOM] Using Conda/Mamba: ${CONDA_BIN} (base: ${CONDA_BASE})"
 
 # 2. Create or verify the `phantom_env` environment
@@ -154,7 +163,7 @@ if [ ! -x "${ENV_DIR}/bin/snakemake" ] || [ ! -x "${ENV_DIR}/bin/python" ] || [ 
     SOLVER_ARGS+=(--solver=libmamba)
   fi
   "${CONDA_BIN}" create -y --override-channels -p "${ENV_DIR}" \
-    -c conda-forge -c bioconda "${SOLVER_ARGS[@]}" \
+    -c conda-forge -c bioconda ${SOLVER_ARGS[@]+"${SOLVER_ARGS[@]}"} \
     "python>=3.10,<3.13" "pip" "setuptools>=61.0" "setuptools-scm>=8.0" \
     "snakemake>=8,<10" "mamba" "pydantic>=2.0.0" "pyyaml" "rich" "zstandard"
 fi
@@ -196,6 +205,11 @@ fi
 
 # 4. Install PHANTOM into `phantom_env` (offline-safe editable install)
 echo "[PHANTOM] Installing PHANTOM package into ${ENV_NAME}..."
+if [ ! -d "${INSTALL_DIR}/.git" ]; then
+  export SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PHANTOM_PIPELINE="${TAG:-}"
+  SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PHANTOM_PIPELINE="${SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PHANTOM_PIPELINE#v}"
+  [ -n "${SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PHANTOM_PIPELINE}" ] || export SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PHANTOM_PIPELINE="0.2.0"
+fi
 "${ENV_PIP}" install --no-deps --no-build-isolation --force-reinstall -e "${INSTALL_DIR}"
 
 # 5. Expose `phantom` and `snakemake` on ~/.local/bin and PATH
